@@ -1,0 +1,155 @@
+# English strings for the module's own screens.
+#
+# The default language: anything missing from another catalog falls back here,
+# and anything missing here renders as its own key — visible enough to notice.
+#
+# `[module]` is different: the *host* reads it for the card and the tab, and
+# English falls back to limen.toml — which is why it is in uk.toml and not here.
+
+[ui]
+title = "Fleet network"
+subtitle = "Every interface on each host, read over RTR — addresses, MACs, gateways, DNS and link state."
+fetch_hosts = "Fetch hosts"
+scan_selected = "Scan Selected"
+scan_all = "Scan All"
+stop = "Stop"
+search = "Search"
+search_hint = "address, MAC, name…"
+filter = "Filter"
+reachable = "Reachable hosts ({n}) — tick the ones to scan"
+no_reachable = "No reachable hosts. RTR needs the host online."
+scanned = "Scanned ({n}) — double-click a host to open its interfaces"
+open_host = "Open interfaces"
+not_scanned = "Not scanned ({n})"
+col_host = "Host"
+col_why = "Why"
+shown_of = "{shown} of {total} shown"
+no_match = "Nothing matches that search."
+report = "Make Report"
+
+[state]
+queued = "waiting"
+scanning = "scanning…"
+done = "done"
+failed = "failed"
+stopped = "stopped"
+skipped = "OS not supported"
+failed_why = "failed — {why}"
+
+[status]
+reachable = "{n} reachable host(s)"
+fetch_failed = "fetch failed: {err}"
+none_selected = "no hosts selected — tick at least one"
+already_running = "a scan is already running"
+starting = "scanning {n} host(s)…"
+progress = "scanning — {done} of {total} done, {items} interface(s) so far"
+scanned = "{n} host(s) scanned"
+items = "{n} interface(s)"
+failed = "{n} failed"
+stopped = "{n} stopped"
+unsupported = "{n} unsupported"
+stopping = "stopping — hosts already in flight will finish"
+
+[host]
+unknown = "That host is not in the last scan."
+summary = "{n} interface(s)"
+up = "Up ({n})"
+notup = "Not up ({n})"
+nothing_up = "Nothing up."
+everything_up = "Everything is up."
+
+[col]
+iface = "Interface"
+type = "Type"
+state = "State"
+mac = "MAC"
+ipv4 = "IPv4"
+ipv6 = "IPv6"
+gateway = "Gateway"
+dns = "DNS"
+
+[iface]
+about = "About interface"
+gone = "That interface is no longer in the last scan."
+window = "Interface"
+unnamed = "(unnamed)"
+is_up = "Up"
+is_down = "Down ({state})"
+host = "Host"
+type = "Type"
+mac = "MAC"
+ipv4 = "IPv4"
+ipv6 = "IPv6"
+gateway = "Gateway"
+dns = "DNS"
+speed = "Link speed"
+falcon_id = "Falcon host id"
+
+[ui2]
+col_ifaces = "Interfaces"
+col_up = "Up"
+col_addrs = "Addresses"
+
+# The report, when a report provider is installed.
+[report]
+title = "Fleet Network Report"
+subtitle_fleet = "{hosts} host(s) · {n} interface(s) · {up} up"
+subtitle_host = "{host} · {n} interface(s) · {up} up"
+host_section = "{host} — {n} interface(s)"
+by_type = "Interfaces by type"
+line_hosts = "Hosts read: {n}"
+line_ifaces = "Interfaces: {n}"
+line_up = "Up: {n}"
+line_down = "Not up: {n}"
+line_not_read = "Hosts not read: {n}"
+nothing = "Nothing has been scanned yet."
+written = "Report written"
+failed = "Couldn't build the report"
+
+[note]
+truncated = "more than {n} interfaces — list cut short"
+empty = "the host reported no network interfaces"
+answered = "the host ({n} characters) answered: {text}"
+empty_legacy = "the host's network tables could not be read: neither Get-NetAdapter nor WMI returned an adapter"
+
+# Changing interfaces, from the host panel: what each change says it does,
+# and why one cannot be sent.
+[change]
+edit = "{iface}: {what}"
+disable = "{iface}: disconnect"
+enable = "{iface}: connect"
+delete = "{iface}: delete"
+add_switch = "Create interface {name} (Hyper-V internal switch)"
+add_bridge = "Create bridge {name}"
+add_dummy = "Create virtual interface {name}"
+f_ipv4 = "address {v}"
+f_dhcp = "address from DHCP"
+f_gateway = "gateway {v}"
+f_no_gateway = "no gateway"
+f_dns = "DNS {v}"
+f_dns_auto = "DNS from DHCP"
+f_metric = "metric {v}"
+f_metric_auto = "automatic metric"
+f_profile_private = "private network"
+f_profile_public = "public network"
+bad_iface = "That interface name cannot be sent to the host."
+bad_name_win = "A name may use letters, digits, spaces and . _ - ( ), up to 64 characters."
+bad_name_linux = "A name may use letters, digits and . _ -, up to 15 characters."
+bad_ipv4 = "\"{v}\" is not an IPv4 address with its prefix, like 192.168.1.20/24."
+bad_gateway = "\"{v}\" is not an IPv4 address."
+bad_dns = "\"{v}\" is not a list of up to 8 IP addresses."
+bad_metric = "\"{v}\" is not a metric: a whole number from 1 to 9999, or empty for automatic."
+bad_profile = "The network profile can only be Private or Public."
+bad_kind = "This host cannot create that kind of interface."
+bad_op = "That is not a change this module can make."
+dhcp_and_static = "Choose either DHCP or a fixed address, not both."
+dns_auto_and_list = "Choose either DNS from DHCP or a list of servers, not both."
+need_address = "{iface} has no address to keep — give it one, or choose DHCP."
+nothing = "Nothing to change."
+unsupported = "Interfaces on {platform} hosts are read here, not changed."
+busy = "This host is still being read or changed. Try again when it is done."
+no_answer = "the host stopped answering before this change reported back"
+failed_one = "Not applied — {what}: {err}"
+all_applied = "Applied {n} change(s)."
+some_applied = "Applied {ok} of {n} changes — see why the rest were not."
+none_applied = "None of the changes were applied."

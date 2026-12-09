@@ -47,17 +47,16 @@ def panel(params, host):
     """What the panel knows about one host, as data, for other modules.
 
     ``{"id": "<device id>"}``. For now the inventory record and, per section,
-    where its answer would come from and whether that module is installed — the
-    same thing the screen shows, without the screen.
+    where its answer comes from and whether anything answers it yet — the same
+    thing the screen shows, without the screen.
     """
     h = _host(params.get("id"))
     if h is None:
         return {"error": "unknown host — fetch the inventory first"}
-    have = set(host.capabilities())
     return {
         "host": h,
         "sections": [
-            {"key": key, "source": src, "available": _answerable(src, have)}
+            {"key": key, "source": src, "available": _answerable(src)}
             for key, src in SECTIONS
         ],
     }

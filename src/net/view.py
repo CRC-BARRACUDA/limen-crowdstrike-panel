@@ -13,6 +13,7 @@ from limen_sdk import (
 )
 from app import CAP, _host, _sync_locale, m, t
 from frame import _TOOLS, _ask, _panel
+from net.change import change, check
 from widgets import _Act, _Locked, _with_notice
 
 
@@ -22,15 +23,14 @@ from widgets import _Act, _Locked, _with_notice
 # Nothing a user does in the Network section touches the host. Editing an
 # interface, disconnecting it, deleting it, adding one: each becomes a draft,
 # listed under the toolbar, which can be taken back. Apply sends the lot — after
-# a window that lists every change and asks — and crowdstrike-network makes
-# them in one RTR session and reads the host again.
+# a window that lists every change and asks — and `net.change` makes them in
+# one RTR session and reads the host again.
 #
-# Checking is crowdstrike-network's: it knows what each platform can do, and it
-# is what turns typed text into values a script can carry. The panel asks it as
-# each change is drafted, so a mistyped address is caught in the form rather
-# than at Apply.
+# Checking is `net.change`'s too: it knows what each platform can do, and it is
+# what turns typed text into values a script can carry. Each change is checked
+# as it is drafted, so a mistyped address is caught in the form rather than at
+# Apply.
 
-NET = "crowdstrike.network"
 _EDIT_FORM = "panel.iface_edit"
 _ADD_FORM = "panel.iface_add"
 
@@ -54,13 +54,8 @@ def _uplink(ifaces):
 
 
 def _check(host, h, changes):
-    """crowdstrike-network's word on drafted changes, nothing sent."""
-    try:
-        return host.call(NET, "check", {"platform": h.get("platform", ""),
-                                        "changes": changes}) or {}
-    except Exception as exc:  # noqa: BLE001 — a crowdstrike-network without `check`
-        return {"ok": False, "error": t("panel.update_module", module="crowdstrike-network")
-                + f" ({exc})"}
+    """Whether drafted changes can be made, and each in words — nothing sent."""
+    return check({"platform": h.get("platform", ""), "changes": changes}, host)
 
 
 def _net_tools(h, answer):
@@ -134,7 +129,7 @@ def _apply_confirm(h, drafts, ifaces):
 def _known(h, host):
     """The last read of this host's interfaces, without starting another."""
     try:
-        return _ask(host, NET, h, start=False)
+        return _ask(host, "network", h, start=False)
     except Exception:  # noqa: BLE001
         return {}
 
@@ -434,9 +429,9 @@ def apply(params, host):
     if h is None or not drafts:
         return _panel(hid, "network", host)
     try:
-        res = host.call(NET, "change", {"id": hid, "hostname": h.get("hostname", ""),
-                                        "platform": h.get("platform", ""),
-                                        "changes": [d["change"] for d in drafts]}) or {}
+        res = change({"id": hid, "hostname": h.get("hostname", ""),
+                      "platform": h.get("platform", ""),
+                      "changes": [d["change"] for d in drafts]}, host)
     except Exception as exc:  # noqa: BLE001
         res = {"state": "failed", "error": str(exc)}
     if res.get("state") in ("invalid", "failed"):

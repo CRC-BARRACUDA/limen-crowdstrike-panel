@@ -28,36 +28,46 @@ sending a screen the host cannot read.
 | Section | Answered by |
 |---|---|
 | Overview | the Falcon inventory record — instant, and there for an offline host |
-| System | [`crowdstrike-sysinfo`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-sysinfo) — **live**, through its `read_host` |
-| Network | [`crowdstrike-network`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-network) — **live**, through its `read_host` |
-| Apps | [`crowdstrike-programs`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-programs) |
-| Startup | [`crowdstrike-autoruns`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-autoruns) |
-| Processes | [`crowdstrike-processes`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-processes) |
-| Devices | [`crowdstrike-devices`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-devices) |
-| Licences | [`crowdstrike-ms-licenses`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-ms-licenses) |
+| System | the host itself — **live**, over RTR (`src/sysinfo/`) |
+| Network | the host itself — **live**, over RTR (`src/net/`) |
+| Apps | planned — installed software |
+| Startup | planned — what starts with the machine |
+| Processes | planned — what is running |
+| Devices | planned — what is plugged in |
+| Licences | planned — Microsoft licences |
 | Security | planned — the Falcon API: policies, containment, sensor, detections |
 | Accounts | planned — local users and admins, last logons |
 | Updates | planned — installed updates, patch level |
 
-Each fleet module is an **optional** dependency. A section whose module is not
-installed stays in the list and says which module to add, so the panel never
+The panel needs one other module, `crowdstrike`, for the Falcon token and the
+host list. Everything else it reads itself: no fleet module has to be
+installed. A planned section stays in the list, quieter, so the panel never
 looks complete when it is not.
 
 ## How a live section is read
 
-System and Network ask their module — `crowdstrike-sysinfo`, `crowdstrike-network` — for one host with `read_host`. The first ask
-starts an RTR read and answers at once; the panel asks again every 0.7 s until
+System and Network each have a reader of their own. The first ask starts an
+RTR read on a thread and answers at once; the panel asks again every 0.7 s until
 the read is done, and stops asking the moment it is. A finished read is kept and
 shown with when it was taken — **Refresh** reads the host again. An offline host
 cannot be asked, but a read taken while it was online is still shown.
 
-A `crowdstrike-sysinfo` too old to have `read_host` is told apart from a missing
-one: the section says to update it rather than to install it.
+## Where the code is
 
-## Why it asks the other modules
+Each section is a folder under `src/`, and what they share is beside them:
 
-It has no RTR scripts of its own. Each fleet module already knows how to read its
-part of a host, and two copies of a parser drift apart.
+| | |
+|---|---|
+| `src/net/` | Network: the scripts, the parser, the read, the changes, the screen |
+| `src/sysinfo/` | System: the scripts and the read |
+| `src/console/` | Console |
+| `src/files/` | Files: the two panes, this PC's folders, the host's, the transfers |
+| `src/` | the panel frame, the host list, RTR, the script runner, the strings |
+
+The scripts and parsers of System and Network began as those of
+`crowdstrike-sysinfo` and `crowdstrike-network`, and are the panel's own copies
+now: a fix made in one is not made in the other until it is carried over. Their
+strings are in `locales/sysinfo/` and `locales/net/`.
 
 The plan for the live sections is two small capability methods on each fleet
 module — `script_for` (the RTR script it would run) and `parse` (its facts, as
@@ -151,7 +161,7 @@ Only the Network section changes anything, and only through drafts:
   among them, the window says so plainly: if a change cuts it off, the host
   cannot be reached to undo it. Only on **Apply** is anything sent.
 
-The changes are made by `crowdstrike-network`, in one RTR session, uplink last;
+The changes are made in one RTR session, uplink last;
 the host is read again straight after, and a notice says what was applied and
 what was not. Other actions — containing a host, killing processes — are not
 here.

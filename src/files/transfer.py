@@ -9,7 +9,7 @@ import urllib.request
 import uuid
 
 from app import m, t
-from fs import (
+from files.fs import (
     _SCRIPT_MAX,
     _chunks,
     _delete_script,

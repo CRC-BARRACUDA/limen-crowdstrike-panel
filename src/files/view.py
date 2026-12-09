@@ -6,7 +6,7 @@ import threading
 from limen_sdk import Label
 from app import _host, m, t
 from frame import _VIEWS, _panel
-from fs import (
+from files.fs import (
     _bad_name,
     _local_delete,
     _local_list,
@@ -16,7 +16,7 @@ from fs import (
     _win,
 )
 from rtr import _auth, _console_lock, _cwd
-from transfer import _download, _remote_delete, _remote_list, _upload
+from files.transfer import _download, _remote_delete, _remote_list, _upload
 
 
 # The Files section's two panes, as Midnight Commander has them. On a Limen
