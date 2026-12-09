@@ -1,0 +1,186 @@
+# limen-crowdstrike-panel
+
+Everything about **one** CrowdStrike fleet host, on one screen — laid out like a
+control panel: a list of sections, one open at a time.
+
+The other fleet modules each ask one question of every host. This asks every
+question of one host.
+
+> **Status:** Overview, **System**, **Network**, **Console** and **Files** are real. The other live sections say which
+> module answers them and whether it is installed, but are not wired to it yet.
+
+## Layout
+
+The sections are listed down the left, with the open one beside them. Picking a
+section changes only the right-hand side; the chevron at the top of the list
+folds it away to give the section the whole width, and it stays folded while
+you move between sections and hosts.
+
+A section with nothing to show yet — its module not installed, or not built —
+is still listed, only quieter, so the list never looks more complete than it is.
+
+The list is Limen's `sidebar` widget. On a Limen too old to have it, the panel
+falls back to the same sections as a row of buttons across the top, rather than
+sending a screen the host cannot read.
+
+## Sections
+
+| Section | Answered by |
+|---|---|
+| Overview | the Falcon inventory record — instant, and there for an offline host |
+| System | [`crowdstrike-sysinfo`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-sysinfo) — **live**, through its `read_host` |
+| Network | [`crowdstrike-network`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-network) — **live**, through its `read_host` |
+| Apps | [`crowdstrike-programs`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-programs) |
+| Startup | [`crowdstrike-autoruns`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-autoruns) |
+| Processes | [`crowdstrike-processes`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-processes) |
+| Devices | [`crowdstrike-devices`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-devices) |
+| Licences | [`crowdstrike-ms-licenses`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-ms-licenses) |
+| Security | planned — the Falcon API: policies, containment, sensor, detections |
+| Accounts | planned — local users and admins, last logons |
+| Updates | planned — installed updates, patch level |
+
+Each fleet module is an **optional** dependency. A section whose module is not
+installed stays in the list and says which module to add, so the panel never
+looks complete when it is not.
+
+## How a live section is read
+
+System and Network ask their module — `crowdstrike-sysinfo`, `crowdstrike-network` — for one host with `read_host`. The first ask
+starts an RTR read and answers at once; the panel asks again every 0.7 s until
+the read is done, and stops asking the moment it is. A finished read is kept and
+shown with when it was taken — **Refresh** reads the host again. An offline host
+cannot be asked, but a read taken while it was online is still shown.
+
+A `crowdstrike-sysinfo` too old to have `read_host` is told apart from a missing
+one: the section says to update it rather than to install it.
+
+## Why it asks the other modules
+
+It has no RTR scripts of its own. Each fleet module already knows how to read its
+part of a host, and two copies of a parser drift apart.
+
+The plan for the live sections is two small capability methods on each fleet
+module — `script_for` (the RTR script it would run) and `parse` (its facts, as
+data) — so the panel can put every open section's script into **one** RTR
+session, split the output, and hand each part back to the module that wrote it.
+Opening a session is the slow part; one is better than seven.
+
+## Console
+
+The Console section is one box, as an SSH session is: the transcript, and the
+prompt at the bottom of it. Type, press Enter, and the command runs on the host
+over RTR, with the admin tier; its output follows, and a new prompt after it.
+Ctrl+ and Ctrl− size the text, Ctrl+0 puts it back, and `clear` (or `cls`)
+clears the screen — not the host.
+
+```
+C:\Users> cd Public
+C:\Users\Public> Get-ChildItem | Select Name
+```
+
+* Falcon's own commands — `ls`, `ps`, `cd`, `pwd`, `reg query`, `get`, `kill` … —
+  are sent as typed. Anything else is a script: PowerShell on Windows, the shell
+  on Linux and macOS, through `runscript -Raw`. A backtick cannot be sent — the
+  script travels in a block it would end — and the console says so.
+* The prompt is the working directory, as the host reports it (`pwd` after every
+  `cd`), on Windows (`C:\Users>`) and elsewhere (`/home $`). A script starts
+  there too, and a session Falcon dropped is put back there when it is reopened.
+* One command at a time per host. Every command is in Falcon's audit log, and
+  in Limen's.
+
+This is why the panel declares `run_hosts`: the console runs what is typed in it.
+
+## Files
+
+Two panes, as Midnight Commander has them: **this PC** on the left, **the host**
+on the right, `..` at the top of each to go up — and going up puts the cursor
+on the folder you came out of.
+
+| Key | |
+|---|---|
+| ↑ ↓ PgUp PgDn Home End | move |
+| Enter (or double-click) | open a folder, or go up on `..` |
+| Backspace | up |
+| Tab | the other pane |
+| Insert / Space | mark, and move on |
+| F5 | copy the marked files (or the one under the cursor) to the other pane |
+| F8 / Delete | delete them |
+| Ctrl+R | list again |
+
+Copy and delete name every file in Limen's confirmation window first. One copy or
+delete runs at a time per host, with how far it has got under the panes and a
+notice when it is done.
+
+* **This PC** starts in your home folder. **The host** starts where its console
+  last was, or at the top: `C:\` on Windows — above which are the drives — and
+  `/` elsewhere.
+* **Copying to the host** goes through Falcon's put-file library under a name of
+  its own (`limen-…`), is `put` into the folder, renamed to its real name, and
+  taken out of the library again. Up to 100 MB a file.
+* **A file copied into a home folder belongs to that home's user** —
+  `C:\Users\<name>\…`, `/home/<name>/…`, `/Users/<name>/…` — not to SYSTEM or
+  root, as if they had made it. On Windows the account is the one the profile
+  list says the folder is for (the folder's name need not be the account's); on
+  Linux and macOS it is the home folder's own owner.
+* **Copying from the host** saves `<name>.7z`. Falcon hands files out only packed,
+  password `infected`, so that nothing taken from a host opens by accident.
+* **Nothing is overwritten.** A file the other side already has is left as it is
+  and said so; a second fetch of the same file is saved as `<name> (1).7z`.
+* **Only files are copied** for now; a marked folder is skipped and said so.
+  Delete takes folders, with everything in them. A link is removed, never
+  followed into — on Windows the walk is done by hand, because Windows
+  PowerShell's own recursive delete can follow a directory link and empty what
+  it points at.
+* The host side has an RTR session of its own, apart from the console's, so a
+  copy's `cd` never moves the console's prompt; if Falcon hands both the same
+  session, the console's folder is put back.
+
+## Changing a host
+
+Only the Network section changes anything, and only through drafts:
+
+* Right-click an interface — **Edit…**, **Disconnect** / **Connect**, **Delete**
+  (virtual interfaces only) — or double-click it to edit; **Add interface…**
+  creates one. The edit form takes the address (or DHCP), gateway, DNS (or from
+  DHCP), metric, and on Windows the network profile, Private or Public.
+* Each of those only **drafts** a change. Drafts are listed under the toolbar,
+  checked as they are made, and can be discarded one at a time or all together.
+  Nothing has reached the host.
+* **Apply changes** opens a window listing every change, the ones that take
+  something away marked `!`. If the interface the host reaches Falcon through is
+  among them, the window says so plainly: if a change cuts it off, the host
+  cannot be reached to undo it. Only on **Apply** is anything sent.
+
+The changes are made by `crowdstrike-network`, in one RTR session, uplink last;
+the host is read again straight after, and a notice says what was applied and
+what was not. Other actions — containing a host, killing processes — are not
+here.
+
+## Permissions
+
+* `network` — the Falcon API.
+* `run_hosts` — the Console runs what is typed in it on the host, and Files
+  lists, deletes and copies on it, over RTR with the admin tier.
+* `filesystem` — Files' left pane is this PC: it lists the folders you go to,
+  deletes what you delete there, reads what you copy to a host and writes what
+  you copy from one.
+
+Nothing runs elevated on your own machine.
+
+## Requires
+
+* The [`crowdstrike`](https://github.com/CRC-BARRACUDA/limen-crowdstrike) module,
+  configured. It owns the credentials; this module owns none.
+
+## Capability
+
+Provides `crowdstrike.panel`.
+
+```
+panel {"id": "<device id>"} -> the host's record, and per section where its
+                               answer comes from and whether that is installed
+```
+
+## Licence
+
+GPL-3.0-or-later.

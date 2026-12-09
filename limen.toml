@@ -1,0 +1,57 @@
+[module]
+name = "crowdstrike-panel"
+display_name = "Host panel"
+version = "0.1.0"
+language = "python"
+entry = "src/main.py"
+description = "Everything about one CrowdStrike fleet host on one screen, laid out like a control panel — system, network, apps, startup, processes, devices and licences, gathered from the fleet modules you have installed."
+authors = ["Limen"]
+repo = "CRC-BARRACUDA/limen-crowdstrike-panel"
+
+[provides]
+capabilities = ["crowdstrike.panel"]
+
+# Needs the crowdstrike module for auth (token + API base) and the inventory.
+[requires.capabilities]
+"crowdstrike" = ">=0.1"
+
+# Each section of the panel is another fleet module's answer, asked for one
+# host. Optional rather than required: the panel shows the sections whose
+# module is installed and says which module to install for the rest, so it is
+# useful with one of them and complete with all of them.
+[optional.capabilities]
+"crowdstrike.sysinfo" = ">=0.1"
+"crowdstrike.network" = ">=0.1"
+"crowdstrike.programs" = ">=0.1"
+"crowdstrike.autoruns" = ">=0.1"
+"crowdstrike.processes" = ">=0.1"
+"crowdstrike.devices" = ">=0.1"
+"crowdstrike.ms-licenses" = ">=0.1"
+
+# Installing this pulls the crowdstrike module too.
+[dependencies]
+crowdstrike = "CRC-BARRACUDA/limen-crowdstrike"
+
+[permissions]
+# Reaches the Falcon API directly, for what the cloud knows about a host without
+# asking it: policies, containment, sensor, detections (the Security section).
+network = ["*.crowdstrike.com"]
+# The Console section runs what is typed in it on the host, over RTR, with the
+# admin tier — Falcon's own commands, or a PowerShell (or shell) script. The
+# Files section lists, deletes and copies files on the host the same way, and
+# puts files on it through Falcon's put-file library. This executes code on your
+# fleet, as freely as Falcon's RTR console does.
+run_hosts = true
+# The Files section's left pane is this PC: it lists the folders the user goes
+# to, deletes what the user deletes there, reads the files copied to a host and
+# writes the ones copied from it (as .7z, never over an existing file).
+filesystem = ["<user-selected>"]
+
+# Deliberately NOT here:
+#
+#   may_require_admin / elevate — nothing runs elevated on Limen's own machine;
+#     this PC's pane can touch what the user running Limen can, and no more.
+#
+#   Changing interfaces — the Network section drafts those changes, and it is
+#     crowdstrike-network that runs them, under its own run_hosts, after the
+#     user accepts a window listing every one.
