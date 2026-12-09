@@ -25,8 +25,8 @@ drafted first, listed, and sent after the user accepts a window naming each one.
 Status
 ------
 The host list, the panel and the section layout work. Overview is the inventory
-record; System and Network are read live from the host (``sysinfo.read``,
-``net.read``); Console and Files work on it. The other sections are listed as
+record; System, Network and Apps are read live from the host (``sysinfo``,
+``net``, ``programs``); Console and Files work on it. The other sections are listed as
 planned, and nothing answers them yet.
 
 Methods
@@ -57,6 +57,7 @@ import console.view  # noqa: F401
 import files.view  # noqa: F401
 import hosts  # noqa: F401
 import net.view  # noqa: F401
+import programs.read  # noqa: F401
 import sysinfo.read  # noqa: F401
 from app import m
 
