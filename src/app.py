@@ -61,8 +61,8 @@ SECTIONS = [
     ("system", "host"),
     ("network", "host"),
     ("apps", "host"),
+    ("startup", "host"),
     # More questions for the host, each waiting for a script and a parser here.
-    ("startup", None),
     ("processes", None),
     ("devices", None),
     ("licenses", None),
@@ -83,8 +83,8 @@ _SOURCE = dict(SECTIONS)
 
 # The panel depends on one module, `crowdstrike`, for the Falcon token and the
 # host list. Everything a section shows, the panel reads itself: System in
-# `sysinfo`, Network in `net`, Apps in `programs`, each with its scripts beside
-# its reader.
+# `sysinfo`, Network in `net`, Apps in `programs`, Startup in `autoruns`, each
+# with its scripts beside its reader.
 #
 # TODO(batching): each live section opens an RTR session of its own, and
 # opening one is the slow part. Both sets of scripts are the panel's now, so

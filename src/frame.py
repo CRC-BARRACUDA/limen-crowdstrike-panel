@@ -4,6 +4,7 @@ import time
 
 from limen_sdk import Button, Label, Row, Separator, Table, Window
 from app import CAP, SECTIONS, _SOURCE, _host, _sync_locale, t
+from widgets import _Locked
 
 
 # The section list down the left. The SDK is built into Limen, so having this
@@ -182,6 +183,14 @@ def _live(h, host, refresh, key):
         # first — what most people open System to find — and the detail after.
         widgets.append(Label(specs.get("title", ""), style="strong"))
         widgets.append(Table(cols, specs["rows"]))
+    if answer.get("tabs"):
+        # A section with more than fits one table shows one kind at a time,
+        # and these choose which: the reader says what there is and which is
+        # open, and its own method changes it.
+        widgets.append(Row([
+            Button(tab["title"], calls=answer["tab_method"],
+                   args={"id": hid, "key": tab["key"]}, primary=bool(tab.get("open")))
+            for tab in answer["tabs"]]))
     heading = t("section." + key)
     for group in answer.get("groups", []):
         # A group named like the section (System's own "System") would say it
@@ -190,7 +199,13 @@ def _live(h, host, refresh, key):
             widgets.append(Label(group["title"], style="strong"))
         if group.get("rows"):
             more = kit["rows"](group) if kit.get("rows") else {}
-            widgets.append(Table(group.get("columns") or cols, group["rows"], **more))
+            table = Table(group.get("columns") or cols, group["rows"], **more)
+            if any(group.get("levels") or []):
+                # Rows the reader marks — "error" red, "warning" yellow — so the
+                # eye finds them among hundreds. The Python SDK has no word for
+                # it yet, so it goes into the spec here.
+                table = _Locked(table, None, row_levels=group["levels"])
+            widgets.append(table)
         elif group.get("empty"):
             widgets.append(Label(group["empty"], style="weak"))
     return widgets, False, notice

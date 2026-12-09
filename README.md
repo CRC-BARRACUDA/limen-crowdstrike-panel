@@ -31,7 +31,7 @@ sending a screen the host cannot read.
 | System | the host itself — **live**, over RTR (`src/sysinfo/`) |
 | Network | the host itself — **live**, over RTR (`src/net/`) |
 | Apps | the host itself — **live**, over RTR (`src/programs/`) |
-| Startup | planned — what starts with the machine |
+| Startup | the host itself — **live**, over RTR (`src/autoruns/`) |
 | Processes | planned — what is running |
 | Devices | planned — what is plugged in |
 | Licences | planned — Microsoft licences |
@@ -46,11 +46,25 @@ looks complete when it is not.
 
 ## How a live section is read
 
-System, Network and Apps each have a reader of their own. The first ask starts an
+System, Network, Apps and Startup each have a reader of their own. The first ask starts an
 RTR read on a thread and answers at once; the panel asks again every 0.7 s until
 the read is done, and stops asking the moment it is. A finished read is kept and
 shown with when it was taken — **Refresh** reads the host again. An offline host
 cannot be asked, but a read taken while it was online is still shown.
+
+## Startup
+
+Shown the way the local `autoruns` module shows a machine: one kind of
+autostart at a time — logon, scheduled, services and drivers, … — chosen by the
+buttons above the table, each with how many it has.
+
+On a Windows host the program each entry runs is checked for a signature, on
+the host, in the same RTR session as the read, and the **Publisher** column says
+who signed it and whether that holds: `(Verified) Microsoft Corporation`. Rows
+are marked as well: red for a program nothing signed or whose signature does
+not hold, yellow for one that could not be checked or is not on the disk. A
+line above the table says how many are marked. Linux and macOS have no such
+signature, and the column is empty there.
 
 ## Where the code is
 
@@ -61,15 +75,17 @@ Each section is a folder under `src/`, and what they share is beside them:
 | `src/net/` | Network: the scripts, the parser, the read, the changes, the screen |
 | `src/sysinfo/` | System: the scripts and the read |
 | `src/programs/` | Apps: the scripts and the read |
+| `src/autoruns/` | Startup: the scripts, the read, the kinds of autostart, the signature check |
 | `src/console/` | Console |
 | `src/files/` | Files: the two panes, this PC's folders, the host's, the transfers |
 | `src/` | the panel frame, the host list, RTR, the script runner, the strings |
 
-The scripts and parsers of System, Network and Apps began as those of
-`crowdstrike-sysinfo`, `crowdstrike-network` and `crowdstrike-programs`, and
-are the panel's own copies
+The scripts and parsers of System, Network, Apps and Startup began as those of
+`crowdstrike-sysinfo`, `crowdstrike-network`, `crowdstrike-programs` and
+`crowdstrike-autoruns`, and are the panel's own copies
 now: a fix made in one is not made in the other until it is carried over. Their
-strings are in `locales/sysinfo/`, `locales/net/` and `locales/programs/`.
+strings are in `locales/sysinfo/`, `locales/net/`, `locales/programs/` and
+`locales/autoruns/`.
 
 The plan for the live sections is two small capability methods on each fleet
 module — `script_for` (the RTR script it would run) and `parse` (its facts, as

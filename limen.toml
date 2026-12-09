@@ -26,7 +26,7 @@ crowdstrike = "CRC-BARRACUDA/limen-crowdstrike"
 # Reaches the Falcon API directly, for what the cloud knows about a host without
 # asking it: policies, containment, sensor, detections (the Security section).
 network = ["*.crowdstrike.com"]
-# The System, Network and Apps sections read the host with scripts of the panel's
+# The System, Network, Apps and Startup sections read the host with scripts of the panel's
 # own, and the Network section changes its interfaces — the changes the user
 # drafted, after a window listing every one has been accepted. The Console
 # section runs what is typed in it on the host, over RTR, with the admin tier — Falcon's own commands, or a PowerShell (or shell) script. The

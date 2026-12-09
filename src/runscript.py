@@ -5,8 +5,12 @@ import queue
 from rtr import _http
 
 
-# How long a script may run on the endpoint. Falcon caps this at 600.
-RTR_TIMEOUT = 600
+# How long a script may run on the endpoint, and how long Falcon is asked to
+# wait for it. Falcon waits 30 seconds unless told otherwise, and then answers
+# with whatever the script had printed by then, marked as not complete: a slow
+# host came back as `#begin` and nothing else, which read as a machine with
+# nothing on it. Kept under the 180 seconds `_http` waits for an answer.
+RTR_TIMEOUT = 170
 
 # The most one `runscript -Raw` may carry. The command travels as a single string
 # in a REST body, and the figures quoted for RTR sit around 4 KB — so this is set
@@ -101,9 +105,13 @@ def _scripts_for(platform, passes, bodies, limit):
             for label, name in passes[which]]
 
 
-def _rtr_one(hid, passes, token, base):
+def _rtr_one(hid, passes, token, base, then=None):
     """Run `passes` — (label, script), in order — on ONE host, over a session of
     their own, and return what they printed.
+
+    `then`, when given, is asked for more passes once those have run — it is
+    handed what they printed — and its passes go over the same session: for a
+    second question that depends on the answer to the first.
 
     Raises on failure; the caller turns that into the read's error. Never
     touches `host`: this runs on a thread, and only the dispatch thread may use
@@ -128,13 +136,22 @@ def _rtr_one(hid, passes, token, base):
     # parser only ever sees lines, so it neither knows nor needs to know that
     # they arrived in several pieces.
     collected, troubles = [], []
-    for label, script in passes:
+    queue_ = list(passes)
+    while queue_ or then:
+        if not queue_:
+            # The first passes are in: what they printed decides what is asked
+            # next. Asked once.
+            ask, then = then, None
+            queue_ = list(ask("\n".join(collected)))
+            continue
+        label, script = queue_.pop(0)
         # `-Timeout` before `-Raw`: the raw block ends at a fence, and anything
         # after that fence is ambiguous, so no argument goes there.
         command_string = f"runscript -Timeout={RTR_TIMEOUT} -Raw=```" + script + "```"
         st, res = _http(
             "POST",
-            f"{base}/real-time-response/combined/batch-admin-command/v1",
+            f"{base}/real-time-response/combined/batch-admin-command/v1"
+            f"?timeout={RTR_TIMEOUT}&timeout_duration={RTR_TIMEOUT}s",
             token,
             {
                 "batch_id": batch_id,
@@ -149,6 +166,11 @@ def _rtr_one(hid, passes, token, base):
         stdout = per_host.get("stdout") or ""
         if "#begin" in stdout:
             collected.append(stdout)
+            if per_host.get("complete") is False:
+                # Falcon stopped waiting before the script finished: what
+                # there is of the answer is kept, and said to be a part.
+                troubles.append(f"{label}: not finished after {RTR_TIMEOUT} s — "
+                                "what is shown may be only a part")
             # What the script wrote to its error stream while it ran. Not a
             # failure — the rows it sent are good — but when it sent none,
             # this is the only account of why.

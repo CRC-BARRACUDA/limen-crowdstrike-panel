@@ -25,8 +25,8 @@ drafted first, listed, and sent after the user accepts a window naming each one.
 Status
 ------
 The host list, the panel and the section layout work. Overview is the inventory
-record; System, Network and Apps are read live from the host (``sysinfo``,
-``net``, ``programs``); Console and Files work on it. The other sections are listed as
+record; System, Network, Apps and Startup are read live from the host
+(``sysinfo``, ``net``, ``programs``, ``autoruns``); Console and Files work on it. The other sections are listed as
 planned, and nothing answers them yet.
 
 Methods
@@ -35,6 +35,7 @@ Methods
   fetch       -> load the inventory from ``crowdstrike``
   open_host   -> one host's panel, in a tab (the double-click target)
   section     -> the same panel with another section open
+  startup_family -> the Startup section with another kind of autostart open
   panel       -> what the panel knows about a host, as JSON, for other modules
 
   Network changes — drafted, then applied together:
@@ -53,6 +54,7 @@ Methods
 # when it is imported, and a section puts itself into the panel the same way.
 # Nothing imports this one: it runs as `__main__`, and a second import of it
 # would be a second module.
+import autoruns.read  # noqa: F401
 import console.view  # noqa: F401
 import files.view  # noqa: F401
 import hosts  # noqa: F401
