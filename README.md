@@ -35,7 +35,7 @@ sending a screen the host cannot read.
 | Processes | the host itself — **live**, over RTR (`src/processes/`) |
 | Devices | the host itself — **live**, over RTR (`src/devices/`) |
 | Licences | the host itself — **live**, over RTR (`src/licenses/`); Windows hosts only for now |
-| Security | planned — the Falcon API: policies, containment, sensor, detections |
+| Security | the host itself — **live**, over RTR (`src/security/`): protection products, firewall and its rules, disk encryption, hardening. What Falcon says of the host (policies, containment, detections) is planned |
 | Accounts | the host itself — **live**, over RTR (`src/accounts/`): who is signed in now, then every other account |
 | Updates | planned — installed updates, patch level |
 
@@ -81,6 +81,7 @@ Each section is a folder under `src/`, and what they share is beside them:
 | `src/devices/` | Devices: the scripts and the read |
 | `src/licenses/` | Licences: the script and the read (Windows) |
 | `src/accounts/` | Accounts: the scripts and the read |
+| `src/security/` | Security: the known products, the scripts and the read |
 | `src/autoruns/` | Startup: the scripts, the read, the kinds of autostart, the signature check |
 | `src/console/` | Console |
 | `src/files/` | Files: the two panes, this PC's folders, the host's, the transfers |

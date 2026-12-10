@@ -1,0 +1,131 @@
+# Українські рядки розділу «Безпека».
+
+yes = "так"
+no = "ні"
+on = "увімкнено"
+off = "вимкнено"
+allow = "дозволити"
+block = "блокувати"
+all = "усі"
+any = "будь-який"
+unknown = "невідомо"
+passive = "пасивний"
+swap = "підкачка"
+zram = "у пам'яті (zram), на диск не потрапляє"
+
+[host]
+flagged = "Потребує уваги: {n}."
+clean = "Нічого не позначено."
+
+[part]
+products = "Продукти"
+firewall = "Брандмауер"
+encryption = "Шифрування"
+hardening = "Захищеність"
+marked = "позначено: {n}"
+
+[kind]
+edr = "EDR / XDR"
+av = "Антивірус"
+monitor = "Моніторинг"
+agent = "Агент"
+
+[seen]
+service = "служба"
+wsc = "Центр безпеки"
+defender = "Defender"
+
+[sig]
+fresh = "актуальні"
+stale = "застарілі"
+
+[fw]
+profiles = "Профілі"
+firewalls = "Брандмауери"
+rules = "Правила ({n})"
+rules_on = "Правила ({n}, увімкнено: {on})"
+
+[profile]
+domain = "Доменний"
+private = "Приватний"
+public = "Загальнодоступний"
+
+[dir]
+in = "вхідний"
+out = "вихідний"
+
+[conv]
+0 = "не зашифровано"
+1 = "зашифровано"
+2 = "шифрується"
+3 = "розшифровується"
+4 = "шифрування призупинено"
+5 = "розшифрування призупинено"
+
+[col]
+product = "Продукт"
+kind = "Тип"
+running = "Працює"
+protection = "Захист"
+signatures = "Сигнатури"
+version = "Версія"
+seen = "Знайдено через"
+profile = "Профіль"
+firewall = "Брандмауер"
+on = "Увімкнено"
+inbound = "Вхідні типово"
+outbound = "Вихідні типово"
+current = "Діє зараз"
+detail = "Подробиці"
+where = "Де"
+rule = "Правило"
+dir = "Напрямок"
+action = "Дія"
+proto = "Протокол"
+lports = "Локальні порти"
+rports = "Віддалені порти"
+raddr = "Віддалені адреси"
+program = "Програма"
+profiles = "Профілі"
+group = "Група"
+volume = "Том"
+encrypted = "Зашифровано"
+state = "Стан"
+method = "Метод"
+setting = "Параметр"
+value = "Стан"
+
+[set]
+secureboot = "Secure Boot"
+tpm = "TPM"
+uac = "Контроль облікових записів (UAC)"
+rdp = "Віддалений робочий стіл"
+rdp_nla = "Віддалений робочий стіл: автентифікація на рівні мережі"
+smb1 = "Сервер SMBv1"
+lsa = "Захист LSA"
+credguard = "Credential Guard"
+wdigest = "WDigest тримає паролі в пам'яті"
+tamper = "Захист Defender від змін"
+selinux = "SELinux"
+apparmor = "AppArmor"
+mac = "SELinux або AppArmor"
+ssh = "Сервер SSH"
+ssh_root = "SSH: вхід для root"
+ssh_password = "SSH: вхід за паролем"
+sip = "System Integrity Protection"
+gatekeeper = "Gatekeeper"
+
+[none]
+products = "Відомих засобів захисту не знайдено."
+firewall = "Брандмауер не знайдено."
+rules = "Правил немає."
+encryption = "Хост нічого не повідомив про свої томи."
+hardening = "Хост нічого не повідомив про свої параметри."
+
+[note]
+no_product = "антивірус чи EDR не знайдено — тут шукаються лише продукти, які панель знає за назвою"
+no_product_win = "антивірус чи EDR не знайдено ні серед служб, ні в Центрі безпеки"
+no_fw = "жоден брандмауер не ввімкнено"
+fw_unknown = "брандмауер прочитати не вдалося"
+enc_unknown = "BitLocker опитати не вдалося — у цій редакції Windows його може не бути"
+truncated = "понад {n} правил брандмауера — список обрізано"

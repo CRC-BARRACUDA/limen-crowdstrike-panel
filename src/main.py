@@ -25,10 +25,10 @@ drafted first, listed, and sent after the user accepts a window naming each one.
 Status
 ------
 The host list, the panel and the section layout work. Overview is the inventory
-record; System, Network, Apps, Startup, Processes, Devices, Licences and
-Accounts are read live from the host, each by the folder of its name; Console
-and Files work on it. The other sections are listed as planned, and nothing
-answers them yet.
+record; System, Network, Apps, Startup, Processes, Devices, Licences, Accounts
+and Security are read live from the host, each by the folder of its name;
+Console and Files work on it. Updates is listed as planned, and nothing answers
+it yet.
 
 Methods
 -------
@@ -65,6 +65,7 @@ import licenses.read  # noqa: F401
 import net.view  # noqa: F401
 import processes.read  # noqa: F401
 import programs.read  # noqa: F401
+import security.read  # noqa: F401
 import sysinfo.read  # noqa: F401
 from app import m
 

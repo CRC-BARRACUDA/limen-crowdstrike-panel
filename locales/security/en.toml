@@ -1,0 +1,132 @@
+# English strings for the Security section.
+
+yes = "yes"
+no = "no"
+on = "on"
+off = "off"
+allow = "allow"
+block = "block"
+all = "all"
+any = "any"
+unknown = "not known"
+passive = "passive"
+swap = "swap"
+zram = "in memory (zram), never on disk"
+
+[host]
+flagged = "{n} thing(s) need attention."
+clean = "Nothing is marked."
+
+[part]
+products = "Products"
+firewall = "Firewall"
+encryption = "Encryption"
+hardening = "Hardening"
+marked = "{n} marked"
+
+[kind]
+edr = "EDR / XDR"
+av = "Antivirus"
+monitor = "Monitoring"
+agent = "Agent"
+
+[seen]
+service = "service"
+wsc = "Security Center"
+defender = "Defender"
+
+[sig]
+fresh = "up to date"
+stale = "out of date"
+
+[fw]
+profiles = "Profiles"
+firewalls = "Firewalls"
+rules = "Rules ({n})"
+rules_on = "Rules ({n}, {on} switched on)"
+
+[profile]
+domain = "Domain"
+private = "Private"
+public = "Public"
+
+[dir]
+in = "in"
+out = "out"
+
+# BitLocker's conversion states, by their number.
+[conv]
+0 = "not encrypted"
+1 = "encrypted"
+2 = "encrypting"
+3 = "decrypting"
+4 = "encryption paused"
+5 = "decryption paused"
+
+[col]
+product = "Product"
+kind = "Type"
+running = "Running"
+protection = "Protection"
+signatures = "Signatures"
+version = "Version"
+seen = "Found by"
+profile = "Profile"
+firewall = "Firewall"
+on = "On"
+inbound = "Inbound by default"
+outbound = "Outbound by default"
+current = "In use now"
+detail = "Detail"
+where = "Where"
+rule = "Rule"
+dir = "Direction"
+action = "Action"
+proto = "Protocol"
+lports = "Local ports"
+rports = "Remote ports"
+raddr = "Remote addresses"
+program = "Program"
+profiles = "Profiles"
+group = "Group"
+volume = "Volume"
+encrypted = "Encrypted"
+state = "State"
+method = "Method"
+setting = "Setting"
+value = "State"
+
+[set]
+secureboot = "Secure Boot"
+tpm = "TPM"
+uac = "User Account Control"
+rdp = "Remote Desktop"
+rdp_nla = "Remote Desktop: network-level authentication"
+smb1 = "SMBv1 server"
+lsa = "LSA protection"
+credguard = "Credential Guard"
+wdigest = "WDigest keeps passwords in memory"
+tamper = "Defender tamper protection"
+selinux = "SELinux"
+apparmor = "AppArmor"
+mac = "SELinux or AppArmor"
+ssh = "SSH server"
+ssh_root = "SSH: root may sign in"
+ssh_password = "SSH: sign-in by password"
+sip = "System Integrity Protection"
+gatekeeper = "Gatekeeper"
+
+[none]
+products = "No known protection product was found."
+firewall = "No firewall was found."
+rules = "No rules."
+encryption = "The host said nothing about its volumes."
+hardening = "The host said nothing about its settings."
+
+[note]
+no_product = "no antivirus or EDR was found — only products the panel knows by name are looked for here"
+no_product_win = "no antivirus or EDR was found, by service or in the Security Center"
+no_fw = "no firewall is switched on"
+fw_unknown = "the firewall could not be read"
+enc_unknown = "BitLocker could not be asked — this edition of Windows may not have it"
+truncated = "more than {n} firewall rules — list cut short"
