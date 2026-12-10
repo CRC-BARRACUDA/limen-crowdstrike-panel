@@ -36,7 +36,7 @@ sending a screen the host cannot read.
 | Devices | the host itself — **live**, over RTR (`src/devices/`) |
 | Licences | the host itself — **live**, over RTR (`src/licenses/`); Windows hosts only for now |
 | Security | planned — the Falcon API: policies, containment, sensor, detections |
-| Accounts | planned — local users and admins, last logons |
+| Accounts | the host itself — **live**, over RTR (`src/accounts/`): who is signed in now, then every other account |
 | Updates | planned — installed updates, patch level |
 
 The panel needs one other module, `crowdstrike`, for the Falcon token and the
@@ -80,6 +80,7 @@ Each section is a folder under `src/`, and what they share is beside them:
 | `src/processes/` | Processes: the scripts and the read |
 | `src/devices/` | Devices: the scripts and the read |
 | `src/licenses/` | Licences: the script and the read (Windows) |
+| `src/accounts/` | Accounts: the scripts and the read |
 | `src/autoruns/` | Startup: the scripts, the read, the kinds of autostart, the signature check |
 | `src/console/` | Console |
 | `src/files/` | Files: the two panes, this PC's folders, the host's, the transfers |

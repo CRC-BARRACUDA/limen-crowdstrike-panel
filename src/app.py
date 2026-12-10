@@ -66,12 +66,11 @@ SECTIONS = [
     ("devices", "host"),
     # Windows hosts only, for now: any other is told so, and not asked.
     ("licenses", "host"),
+    ("accounts", "host"),
     # Answered by the Falcon API directly: policies, containment, sensor version,
     # recent detections.
     ("security", None),
-    # New RTR questions: local users and admins and their last logons; installed
-    # updates and patch level.
-    ("accounts", None),
+    # A new RTR question: installed updates and patch level.
     ("updates", None),
     # Answered by the panel itself: commands typed in it run on the host.
     ("console", "rtr"),
@@ -84,8 +83,8 @@ _SOURCE = dict(SECTIONS)
 # The panel depends on one module, `crowdstrike`, for the Falcon token and the
 # host list. Everything a section shows, the panel reads itself: each live
 # section is a folder of its own beside this file — `sysinfo`, `net`,
-# `programs`, `autoruns`, `processes`, `devices`, `licenses` — with its scripts
-# beside its reader.
+# `programs`, `autoruns`, `processes`, `devices`, `licenses`, `accounts` — with
+# its scripts beside its reader.
 #
 # TODO(batching): each live section opens an RTR session of its own, and
 # opening one is the slow part. Both sets of scripts are the panel's now, so

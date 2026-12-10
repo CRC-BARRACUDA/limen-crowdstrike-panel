@@ -25,9 +25,10 @@ drafted first, listed, and sent after the user accepts a window naming each one.
 Status
 ------
 The host list, the panel and the section layout work. Overview is the inventory
-record; System, Network, Apps, Startup, Processes, Devices and Licences are
-read live from the host, each by the folder of its name; Console and Files work
-on it. The other sections are listed as planned, and nothing answers them yet.
+record; System, Network, Apps, Startup, Processes, Devices, Licences and
+Accounts are read live from the host, each by the folder of its name; Console
+and Files work on it. The other sections are listed as planned, and nothing
+answers them yet.
 
 Methods
 -------
@@ -54,6 +55,7 @@ Methods
 # when it is imported, and a section puts itself into the panel the same way.
 # Nothing imports this one: it runs as `__main__`, and a second import of it
 # would be a second module.
+import accounts.read  # noqa: F401
 import autoruns.read  # noqa: F401
 import console.view  # noqa: F401
 import devices.read  # noqa: F401
