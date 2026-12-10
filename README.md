@@ -32,7 +32,7 @@ sending a screen the host cannot read.
 | Network | the host itself — **live**, over RTR (`src/net/`) |
 | Apps | the host itself — **live**, over RTR (`src/programs/`) |
 | Startup | the host itself — **live**, over RTR (`src/autoruns/`) |
-| Processes | planned — what is running |
+| Processes | the host itself — **live**, over RTR (`src/processes/`) |
 | Devices | planned — what is plugged in |
 | Licences | planned — Microsoft licences |
 | Security | planned — the Falcon API: policies, containment, sensor, detections |
@@ -46,7 +46,7 @@ looks complete when it is not.
 
 ## How a live section is read
 
-System, Network, Apps and Startup each have a reader of their own. Opening a
+System, Network, Apps, Startup and Processes each have a reader of their own. Opening a
 section reads nothing: it shows **Scan**, or what was read before. Pressing
 **Scan** starts an RTR read on a thread and answers at once; the panel asks again every 0.7 s until
 the read is done, and stops asking the moment it is. A finished read is kept and
@@ -76,17 +76,18 @@ Each section is a folder under `src/`, and what they share is beside them:
 | `src/net/` | Network: the scripts, the parser, the read, the changes, the screen |
 | `src/sysinfo/` | System: the scripts and the read |
 | `src/programs/` | Apps: the scripts and the read |
+| `src/processes/` | Processes: the scripts and the read |
 | `src/autoruns/` | Startup: the scripts, the read, the kinds of autostart, the signature check |
 | `src/console/` | Console |
 | `src/files/` | Files: the two panes, this PC's folders, the host's, the transfers |
 | `src/` | the panel frame, the host list, RTR, the script runner, the strings |
 
-The scripts and parsers of System, Network, Apps and Startup began as those of
-`crowdstrike-sysinfo`, `crowdstrike-network`, `crowdstrike-programs` and
-`crowdstrike-autoruns`, and are the panel's own copies
+The scripts and parsers of System, Network, Apps, Startup and Processes began
+as those of `crowdstrike-sysinfo`, `crowdstrike-network`,
+`crowdstrike-programs`, `crowdstrike-autoruns` and `crowdstrike-processes`, and
+are the panel's own copies
 now: a fix made in one is not made in the other until it is carried over. Their
-strings are in `locales/sysinfo/`, `locales/net/`, `locales/programs/` and
-`locales/autoruns/`.
+strings are in a folder of the same name under `locales/`.
 
 The plan for the live sections is two small capability methods on each fleet
 module — `script_for` (the RTR script it would run) and `parse` (its facts, as
