@@ -145,18 +145,23 @@ notice when it is done.
   `/` elsewhere.
 * **Copying to the host** goes through Falcon's put-file library under a name of
   its own (`limen-…`), is `put` into the folder, renamed to its real name, and
-  taken out of the library again. Up to 100 MB a file.
-* **A file copied into a home folder belongs to that home's user** —
-  `C:\Users\<name>\…`, `/home/<name>/…`, `/Users/<name>/…` — not to SYSTEM or
-  root, as if they had made it. On Windows the account is the one the profile
+  taken out of the library again. Up to 300 MB a file.
+* **A folder goes as one file.** It is packed on this PC as tightly as the
+  format allows — a zip for Windows, a gzipped tar elsewhere — sent like any
+  file, unpacked on the host, and the archive deleted at both ends. The 300 MB
+  is then of the archive. Links inside the folder are left out.
+* **What is copied into a home folder is that home's user's** —
+  `C:\Users\<name>\…`, `/home/<name>/…`, `/Users/<name>/…` — not SYSTEM's or
+  root's, as if they had made it: they are its owner and have full access to
+  it, and for a folder to everything in it. On Windows the account is the one the profile
   list says the folder is for (the folder's name need not be the account's); on
   Linux and macOS it is the home folder's own owner.
 * **Copying from the host** saves `<name>.7z`. Falcon hands files out only packed,
   password `infected`, so that nothing taken from a host opens by accident.
 * **Nothing is overwritten.** A file the other side already has is left as it is
   and said so; a second fetch of the same file is saved as `<name> (1).7z`.
-* **Only files are copied** for now; a marked folder is skipped and said so.
-  Delete takes folders, with everything in them. A link is removed, never
+* **From the host, only files are copied** for now; a marked folder is skipped
+  and said so. Delete takes folders, with everything in them. A link is removed, never
   followed into — on Windows the walk is done by hand, because Windows
   PowerShell's own recursive delete can follow a directory link and empty what
   it points at.

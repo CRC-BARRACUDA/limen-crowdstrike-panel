@@ -5,7 +5,10 @@ import os
 import posixpath
 import re
 import shutil
+import tarfile
+import tempfile
 import time
+import zipfile
 
 
 _SCRIPT_MAX = 3800             # bytes per runscript, under RTR's 4000
@@ -260,6 +263,50 @@ def _delete_script(folder, names, win):
     ])
 
 
+def _own_win(folder):
+    """The lines that give `$t` to the user whose home folder `$h` is: its
+    owner, and with full control of it — owning a file on Windows is not yet
+    being allowed to do anything with it. A folder is given whole: everything
+    in it has the same owner, and inherits the same rights. Prints `=owner` or
+    `~why`."""
+    return [
+        "    if ($h) {",
+        "      try {",
+        # The account whose profile this is — the folder's name need not be
+        # the account's (User.DOMAIN), the profile list says whose it is.
+        "        $sid = $null",
+        "        foreach ($k in Get-ChildItem 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\ProfileList') {",
+        "          if ((Get-ItemProperty -LiteralPath $k.PSPath).ProfileImagePath -eq $h) { $sid = $k.PSChildName; break }",
+        "        }",
+        "        if (-not $sid) { $sid = (New-Object System.Security.Principal.NTAccount((Split-Path $h -Leaf))).Translate([System.Security.Principal.SecurityIdentifier]).Value }",
+        ("        $r = & icacls.exe $t /setowner ('*' + $sid) /T /C /Q 2>&1" if folder else
+         "        $r = & icacls.exe $t /setowner ('*' + $sid) /Q 2>&1"),
+        ("        if ($LASTEXITCODE -eq 0) { $r = & icacls.exe $t /grant ('*' + $sid + ':(OI)(CI)F') /Q 2>&1 }"
+         if folder else
+         "        if ($LASTEXITCODE -eq 0) { $r = & icacls.exe $t /grant ('*' + $sid + ':F') /Q 2>&1 }"),
+        "        if ($LASTEXITCODE -eq 0) {",
+        "          try { $o = (New-Object System.Security.Principal.SecurityIdentifier($sid)).Translate([System.Security.Principal.NTAccount]).Value } catch { $o = $sid }",
+        "          '=' + $o",
+        "        } else { '~' + ($r -join ' ') }",
+        "      } catch { '~' + $_.Exception.Message }",
+        "    }",
+    ]
+
+
+def _own_sh(folder):
+    """The same for a shell: `$t` to the owner of the home folder `$h`, who can
+    then read and write it — and go into it, when it is a folder."""
+    r = "-R " if folder else ""
+    return [
+        '  if [ -n "$h" ]; then',
+        "    o=$(stat -c '%u:%g' \"$h\" 2>/dev/null || stat -f '%u:%g' \"$h\" 2>/dev/null)",
+        "    n=$(stat -c '%U' \"$h\" 2>/dev/null || stat -f '%Su' \"$h\" 2>/dev/null)",
+        f'    if [ -n "$o" ] && e=$(chown {r}"$o" "$t" 2>&1) && e=$(chmod {r}u+rwX "$t" 2>&1); '
+        'then echo "=$n"; else echo "~${e:-no owner for $h}"; fi',
+        "  fi",
+    ]
+
+
 def _place_script(dest, lib, name, home, win):
     """Renames the file `put` left in `dest` (`lib`) to its own name, unless the
     folder already has one by that name, and gives it to the home folder's user.
@@ -275,22 +322,7 @@ def _place_script(dest, lib, name, home, win):
             "  catch { $ok = $false; Remove-Item -LiteralPath $s -Force -ErrorAction SilentlyContinue; '!' + $_.Exception.Message }",
             "  if ($ok) {",
             "    '+'",
-            "    if ($h) {",
-            "      try {",
-            # The account whose profile this is — the folder's name need not be
-            # the account's (User.DOMAIN), the profile list says whose it is.
-            "        $sid = $null",
-            "        foreach ($k in Get-ChildItem 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\ProfileList') {",
-            "          if ((Get-ItemProperty -LiteralPath $k.PSPath).ProfileImagePath -eq $h) { $sid = $k.PSChildName; break }",
-            "        }",
-            "        if (-not $sid) { $sid = (New-Object System.Security.Principal.NTAccount((Split-Path $h -Leaf))).Translate([System.Security.Principal.SecurityIdentifier]).Value }",
-            "        $r = & icacls.exe $t /setowner ('*' + $sid) /Q 2>&1",
-            "        if ($LASTEXITCODE -eq 0) {",
-            "          try { $o = (New-Object System.Security.Principal.SecurityIdentifier($sid)).Translate([System.Security.Principal.NTAccount]).Value } catch { $o = $sid }",
-            "          '=' + $o",
-            "        } else { '~' + ($r -join ' ') }",
-            "      } catch { '~' + $_.Exception.Message }",
-            "    }",
+            *_own_win(False),
             "  }",
             "}",
         ])
@@ -299,13 +331,103 @@ def _place_script(dest, lib, name, home, win):
         'if [ -e "$t" ] || [ -L "$t" ]; then rm -f -- "$s"; echo "?"',
         'elif e=$(mv -- "$s" "$t" 2>&1); then',
         '  echo "+"',
-        '  if [ -n "$h" ]; then',
-        "    o=$(stat -c '%u:%g' \"$h\" 2>/dev/null || stat -f '%u:%g' \"$h\" 2>/dev/null)",
-        "    n=$(stat -c '%U' \"$h\" 2>/dev/null || stat -f '%Su' \"$h\" 2>/dev/null)",
-        '    if [ -n "$o" ] && e=$(chown "$o" "$t" 2>&1); then echo "=$n"; else echo "~${e:-no owner for $h}"; fi',
-        "  fi",
+        *_own_sh(False),
         'else rm -f -- "$s"; echo "!$e"; fi',
     ])
+
+
+def _unpack_script(dest, lib, name, home, win):
+    """Unpacks the archive `put` left in `dest` (`lib`) — it holds one folder,
+    `name` — unless `dest` already has something by that name; deletes the
+    archive either way, and gives the folder to the home folder's user. Prints
+    what `_place_script` prints."""
+    if win:
+        return "\n".join([
+            f"$s = {_ps(ntpath.join(dest, lib))}; $t = {_ps(ntpath.join(dest, name))}; $h = {_ps(home)}",
+            "$ProgressPreference = 'SilentlyContinue'",
+            "if (Test-Path -LiteralPath $t) { Remove-Item -LiteralPath $s -Force -ErrorAction SilentlyContinue; '?' }",
+            "else {",
+            "  $ok = $true",
+            f"  try {{ Expand-Archive -LiteralPath $s -DestinationPath {_ps(dest)} -ErrorAction Stop }}",
+            "  catch { $ok = $false; '!' + $_.Exception.Message }",
+            "  Remove-Item -LiteralPath $s -Force -ErrorAction SilentlyContinue",
+            "  if ($ok -and -not (Test-Path -LiteralPath $t)) { $ok = $false; '!nothing was unpacked' }",
+            "  if ($ok) {",
+            "    '+'",
+            *_own_win(True),
+            "  }",
+            "}",
+        ])
+    return "\n".join([
+        f"s={_sh(posixpath.join(dest, lib))}; t={_sh(posixpath.join(dest, name))}; h={_sh(home)}",
+        'if [ -e "$t" ] || [ -L "$t" ]; then rm -f -- "$s"; echo "?"',
+        f'elif e=$(tar -xzf "$s" -C {_sh(dest)} 2>&1) && [ -d "$t" ]; then',
+        '  rm -f -- "$s"; echo "+"',
+        *_own_sh(True),
+        'else rm -f -- "$s"; echo "!${e:-nothing was unpacked}"; fi',
+    ])
+
+
+def _pack(src, name, win, limit):
+    """Folder `src` packed for the host, as tightly as the format allows: the
+    path of the archive, in this PC's temporary folder, for the caller to
+    delete. It holds one folder, `name`.
+
+    A zip for Windows, which unpacks one with what it has (`Expand-Archive`);
+    a gzipped tar elsewhere, where `tar` is always there and `unzip` often is
+    not. Links are left out: what one points at is here, not on the host.
+    Raises `ValueError(size)` as soon as the archive passes `limit`, rather
+    than packing the rest of something that will not be sent.
+    """
+    fd, path = tempfile.mkstemp(prefix="limen-", suffix=".zip" if win else ".tgz")
+    os.close(fd)
+
+    def members():
+        yield src, name, True
+        for folder, dirs, files in os.walk(src):
+            rel = os.path.relpath(folder, src)
+            inside = name if rel == "." else name + "/" + rel.replace(os.sep, "/")
+            for d in sorted(dirs):
+                if not os.path.islink(os.path.join(folder, d)):
+                    yield os.path.join(folder, d), inside + "/" + d, True
+            # A link to a folder is not walked into either.
+            dirs[:] = [d for d in dirs if not os.path.islink(os.path.join(folder, d))]
+            for f in sorted(files):
+                full = os.path.join(folder, f)
+                if os.path.isfile(full) and not os.path.islink(full):
+                    yield full, inside + "/" + f, False
+
+    def checked():
+        size = os.path.getsize(path)
+        if size > limit:
+            raise ValueError(size)
+
+    try:
+        if win:
+            with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+                for full, arc, is_dir in members():
+                    if is_dir:
+                        z.writestr(arc + "/", b"")
+                    else:
+                        z.write(full, arc)
+                        checked()
+        else:
+            def plain(info):
+                # Root unpacks it, and would hand each file to whoever owned
+                # it here: nobody's, then, and no setuid bit to carry across.
+                info.uid = info.gid = 0
+                info.uname = info.gname = ""
+                info.mode &= 0o777
+                return info
+            with tarfile.open(path, "w:gz", compresslevel=9) as z:
+                for full, arc, is_dir in members():
+                    z.add(full, arc, recursive=False, filter=plain)
+                    checked()
+        checked()
+    except BaseException:
+        os.remove(path)
+        raise
+    return path
 
 
 def _chunks(names, build):
