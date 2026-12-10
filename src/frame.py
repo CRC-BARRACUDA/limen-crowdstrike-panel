@@ -161,6 +161,9 @@ def _live(h, host, refresh, key):
                    args={"id": hid, "key": key, "refresh": True},
                    enabled=bool(h.get("reachable")))
     state = answer.get("state")
+    if state == "unsupported":
+        # Not a section for this kind of host: said, with nothing to press.
+        return [Label(answer.get("error", ""), style="weak")], False, notice
     if state == "none":
         if not h.get("reachable"):
             return [Label(t("panel.needs_online"), style="weak")], False, notice

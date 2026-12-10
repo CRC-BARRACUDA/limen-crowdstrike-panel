@@ -25,9 +25,9 @@ drafted first, listed, and sent after the user accepts a window naming each one.
 Status
 ------
 The host list, the panel and the section layout work. Overview is the inventory
-record; System, Network, Apps, Startup and Processes are read live from the
-host (``sysinfo``, ``net``, ``programs``, ``autoruns``, ``processes``); Console and Files work on it. The other sections are listed as
-planned, and nothing answers them yet.
+record; System, Network, Apps, Startup, Processes, Devices and Licences are
+read live from the host, each by the folder of its name; Console and Files work
+on it. The other sections are listed as planned, and nothing answers them yet.
 
 Methods
 -------
@@ -56,8 +56,10 @@ Methods
 # would be a second module.
 import autoruns.read  # noqa: F401
 import console.view  # noqa: F401
+import devices.read  # noqa: F401
 import files.view  # noqa: F401
 import hosts  # noqa: F401
+import licenses.read  # noqa: F401
 import net.view  # noqa: F401
 import processes.read  # noqa: F401
 import programs.read  # noqa: F401

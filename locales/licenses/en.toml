@@ -1,0 +1,48 @@
+# English strings for the Licences section. Worded as the local `ms-licenses`
+# module words the same things, so that "licensed" means one thing whether this
+# machine was asked or a host.
+
+unsupported = "Not supported yet on {os}: for now, licences are read only from Windows hosts."
+
+[ui]
+all_ok = "Everything found is licensed."
+attention = "{n} product(s) need attention."
+details_of = "{kind} — details"
+
+[kind]
+windows = "Windows"
+office = "Office"
+other = "Other products"
+
+[status]
+licensed = "Licensed"
+unlicensed = "Not licensed"
+grace = "Grace period"
+notification = "Notification — activation required"
+non_genuine = "Not genuine"
+
+[col]
+product = "Product"
+status = "Status"
+channel = "Channel"
+key = "Key"
+expires = "Expires in"
+kms = "KMS host"
+item = "Item"
+value = "Value"
+[type]
+retail = "Retail"
+oem = "OEM"
+kms = "Volume, KMS"
+mak = "Volume, MAK"
+volume = "Volume"
+
+[fact]
+type = "Licence type"
+key = "Key, last 5 characters"
+no_key = "the licensing store lists no key for it"
+
+[note]
+truncated = "more than {n} licences — list cut short"
+no_oem = "no OEM key was read from the firmware — the host has none, or would not say"
+empty = "the licensing store answered, and nothing in it has a product key installed"
