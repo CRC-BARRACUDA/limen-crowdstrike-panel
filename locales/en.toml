@@ -44,7 +44,6 @@ devices = "Devices"
 licenses = "Licences"
 security = "Security"
 accounts = "Accounts"
-updates = "Updates"
 console = "Console"
 files = "Files"
 

@@ -45,7 +45,6 @@ devices = "Пристрої"
 licenses = "Ліцензії"
 security = "Безпека"
 accounts = "Облікові записи"
-updates = "Оновлення"
 console = "Консоль"
 files = "Файли"
 

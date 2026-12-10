@@ -70,8 +70,6 @@ SECTIONS = [
     # What the host says of its own protection. What Falcon says of it —
     # policies, containment, sensor, detections — is not asked yet.
     ("security", "host"),
-    # A new RTR question: installed updates and patch level.
-    ("updates", None),
     # Answered by the panel itself: commands typed in it run on the host.
     ("console", "rtr"),
     # Two panes, this PC and the host: the screen is the panel's, what each

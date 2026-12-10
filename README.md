@@ -37,12 +37,10 @@ sending a screen the host cannot read.
 | Licences | the host itself — **live**, over RTR (`src/licenses/`); Windows hosts only for now |
 | Security | the host itself — **live**, over RTR (`src/security/`): protection products, firewall and its rules, disk encryption, hardening. What Falcon says of the host (policies, containment, detections) is planned |
 | Accounts | the host itself — **live**, over RTR (`src/accounts/`): who is signed in now, then every other account |
-| Updates | planned — installed updates, patch level |
 
 The panel needs one other module, `crowdstrike`, for the Falcon token and the
 host list. Everything else it reads itself: no fleet module has to be
-installed. A planned section stays in the list, quieter, so the panel never
-looks complete when it is not.
+installed.
 
 ## How a live section is read
 

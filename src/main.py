@@ -27,8 +27,7 @@ Status
 The host list, the panel and the section layout work. Overview is the inventory
 record; System, Network, Apps, Startup, Processes, Devices, Licences, Accounts
 and Security are read live from the host, each by the folder of its name;
-Console and Files work on it. Updates is listed as planned, and nothing answers
-it yet.
+Console and Files work on it.
 
 Methods
 -------
