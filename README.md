@@ -46,8 +46,9 @@ looks complete when it is not.
 
 ## How a live section is read
 
-System, Network, Apps and Startup each have a reader of their own. The first ask starts an
-RTR read on a thread and answers at once; the panel asks again every 0.7 s until
+System, Network, Apps and Startup each have a reader of their own. Opening a
+section reads nothing: it shows **Scan**, or what was read before. Pressing
+**Scan** starts an RTR read on a thread and answers at once; the panel asks again every 0.7 s until
 the read is done, and stops asking the moment it is. A finished read is kept and
 shown with when it was taken — **Refresh** reads the host again. An offline host
 cannot be asked, but a read taken while it was online is still shown.

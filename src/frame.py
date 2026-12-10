@@ -131,7 +131,9 @@ def _ask(host, key, h, refresh=False, start=None):
 def _live(h, host, refresh, key):
     """A live section: what its reader reads from the host.
 
-    The read takes seconds, so the first ask
+    Nothing is read when the section is opened: it offers a Scan button, or
+    shows what was read before, and reads the host only when Scan or Refresh is
+    pressed. The read takes seconds, so that press
     starts it and the panel keeps asking until it is done; a read finished
     before is shown at once, with when it was taken — and for an offline host
     too, which cannot be asked again but was once.
@@ -144,7 +146,11 @@ def _live(h, host, refresh, key):
     """
     hid = h.get("id", "")
     try:
-        answer = _ask(host, key, h, refresh)
+        # Opening a section reads nothing: it shows what was read before, or
+        # offers to. A read runs a script on the host and is written to
+        # Falcon's audit log, so it happens when Scan or Refresh is pressed and
+        # at no other time.
+        answer = _ask(host, key, h, refresh, start=refresh and bool(h.get("reachable")))
     except Exception as exc:  # noqa: BLE001
         host.log(f"crowdstrike-panel: {key} read failed: {exc}")
         return [Label(t("panel.read_failed", err=str(exc)), style="weak")], False, None
@@ -156,7 +162,11 @@ def _live(h, host, refresh, key):
                    enabled=bool(h.get("reachable")))
     state = answer.get("state")
     if state == "none":
-        return [Label(t("panel.needs_online"), style="weak")], False, notice
+        if not h.get("reachable"):
+            return [Label(t("panel.needs_online"), style="weak")], False, notice
+        return [Row([Button(t("panel.scan"), calls="section", primary=True,
+                            args={"id": hid, "key": key, "refresh": True})]),
+                Label(t("panel.not_read"), style="weak")], False, notice
     if state == "scanning":
         took = int(answer.get("elapsed") or 0)
         word = "applying" if answer.get("doing") == "change" else "reading"

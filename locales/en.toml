@@ -29,6 +29,8 @@ applying = "Applying the changes over RTR…"
 applying_for = "Applying the changes over RTR… {s} s"
 read_at = "Read at {at}"
 refresh = "Refresh"
+scan = "Scan"
+not_read = "Not read yet. Scan asks the host, over RTR."
 read_failed = "The host could not be read: {err}"
 
 [section]
