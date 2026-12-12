@@ -1,0 +1,42 @@
+# English strings for the Accounts section.
+
+yes = "yes"
+no = "no"
+
+[host]
+summary = "{n} account(s) — {now} signed in now"
+now = "Signed in now ({n})"
+others = "Other accounts ({n})"
+system = "Service accounts ({n})"
+nobody = "Nobody is signed in."
+no_others = "No other accounts."
+
+[state]
+active = "Active"
+idle = "Disconnected"
+in = "Signed in"
+
+[kind]
+local = "Local"
+domain = "Domain"
+entra = "Microsoft Entra"
+system = "Service"
+session = "Session only"
+
+[col]
+state = "State"
+account = "Account"
+full = "Full name"
+kind = "Type"
+admin = "Administrator"
+enabled = "Enabled"
+last = "Last sign-in"
+used = "Profile used"
+home = "Home folder"
+shell = "Shell"
+
+[note]
+truncated = "more than {n} accounts — list cut short"
+no_admins = "could not read who is an administrator — that column is blank here, not \"no\""
+no_lastlogon = "this host does not say when an account last signed in"
+empty = "the host reported no accounts"

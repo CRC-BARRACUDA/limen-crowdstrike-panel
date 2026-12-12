@@ -28,36 +28,80 @@ sending a screen the host cannot read.
 | Section | Answered by |
 |---|---|
 | Overview | the Falcon inventory record — instant, and there for an offline host |
-| System | [`crowdstrike-sysinfo`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-sysinfo) — **live**, through its `read_host` |
-| Network | [`crowdstrike-network`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-network) — **live**, through its `read_host` |
-| Apps | [`crowdstrike-programs`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-programs) |
-| Startup | [`crowdstrike-autoruns`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-autoruns) |
-| Processes | [`crowdstrike-processes`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-processes) |
-| Devices | [`crowdstrike-devices`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-devices) |
-| Licences | [`crowdstrike-ms-licenses`](https://github.com/CRC-BARRACUDA/limen-crowdstrike-ms-licenses) |
-| Security | planned — the Falcon API: policies, containment, sensor, detections |
-| Accounts | planned — local users and admins, last logons |
-| Updates | planned — installed updates, patch level |
+| System | the host itself — **live**, over RTR (`src/sysinfo/`) |
+| Network | the host itself — **live**, over RTR (`src/net/`) |
+| Apps | the host itself — **live**, over RTR (`src/programs/`) |
+| Startup | the host itself — **live**, over RTR (`src/autoruns/`) |
+| Processes | the host itself — **live**, over RTR (`src/processes/`) |
+| Devices | the host itself — **live**, over RTR (`src/devices/`) |
+| Licences | the host itself — **live**, over RTR (`src/licenses/`); Windows hosts only for now |
+| Security | the host itself — **live**, over RTR (`src/security/`): protection products, firewall and its rules, disk encryption, hardening. What Falcon says of the host (policies, containment, detections) is planned |
+| Accounts | the host itself — **live**, over RTR (`src/accounts/`): who is signed in now, then every other account |
 
-Each fleet module is an **optional** dependency. A section whose module is not
-installed stays in the list and says which module to add, so the panel never
-looks complete when it is not.
+**Report**, at the end of the list, is not a section but a window over the
+open one: every live section as a topic, when it was last scanned (or "Not
+scanned"), a Scan button for each and a box to put it in the report; below,
+Scan all (one topic after another), Include all topics, Generate report and
+Cancel. Generate is grey while a ticked topic has not been scanned. The window
+is all there is so far — the report itself is the next step.
+
+A report is built by the `report` module, which the panel does not require.
+Without it the Report entry is green, and picking it offers to install the
+module; the window opens once it is installed.
+
+The panel needs one other module, `crowdstrike`, for the Falcon token and the
+host list. Everything else it reads itself: no fleet module has to be
+installed.
 
 ## How a live section is read
 
-System and Network ask their module — `crowdstrike-sysinfo`, `crowdstrike-network` — for one host with `read_host`. The first ask
-starts an RTR read and answers at once; the panel asks again every 0.7 s until
+System, Network, Apps, Startup, Processes and Devices each have a reader of
+their own. Opening a
+section reads nothing: it shows **Scan**, or what was read before. Pressing
+**Scan** starts an RTR read on a thread and answers at once; the panel asks again every 0.7 s until
 the read is done, and stops asking the moment it is. A finished read is kept and
 shown with when it was taken — **Refresh** reads the host again. An offline host
 cannot be asked, but a read taken while it was online is still shown.
 
-A `crowdstrike-sysinfo` too old to have `read_host` is told apart from a missing
-one: the section says to update it rather than to install it.
+## Startup
 
-## Why it asks the other modules
+Shown the way the local `autoruns` module shows a machine: one kind of
+autostart at a time — logon, scheduled, services and drivers, … — chosen by the
+buttons above the table, each with how many it has.
 
-It has no RTR scripts of its own. Each fleet module already knows how to read its
-part of a host, and two copies of a parser drift apart.
+On a Windows host the program each entry runs is checked for a signature, on
+the host, in the same RTR session as the read, and the **Publisher** column says
+who signed it and whether that holds: `(Verified) Microsoft Corporation`. Rows
+are marked as well: red for a program nothing signed or whose signature does
+not hold, yellow for one that could not be checked or is not on the disk. A
+line above the table says how many are marked. Linux and macOS have no such
+signature, and the column is empty there.
+
+## Where the code is
+
+Each section is a folder under `src/`, and what they share is beside them:
+
+| | |
+|---|---|
+| `src/net/` | Network: the scripts, the parser, the read, the changes, the screen |
+| `src/sysinfo/` | System: the scripts and the read |
+| `src/programs/` | Apps: the scripts and the read |
+| `src/processes/` | Processes: the scripts and the read |
+| `src/devices/` | Devices: the scripts and the read |
+| `src/licenses/` | Licences: the script and the read (Windows) |
+| `src/accounts/` | Accounts: the scripts and the read |
+| `src/security/` | Security: the known products, the scripts and the read |
+| `src/autoruns/` | Startup: the scripts, the read, the kinds of autostart, the signature check |
+| `src/console/` | Console |
+| `src/report/` | Report: the topics window |
+| `src/files/` | Files: the two panes, this PC's folders, the host's, the transfers |
+| `src/` | the panel frame, the host list, RTR, the script runner, the strings |
+
+The scripts and parsers of the live sections began as those of the fleet
+modules — `crowdstrike-sysinfo`, `-network`, `-programs`, `-autoruns`,
+`-processes`, `-devices`, `-ms-licenses` — and are the panel's own copies
+now: a fix made in one is not made in the other until it is carried over. Their
+strings are in a folder of the same name under `locales/`.
 
 The plan for the live sections is two small capability methods on each fleet
 module — `script_for` (the RTR script it would run) and `parse` (its facts, as
@@ -116,18 +160,23 @@ notice when it is done.
   `/` elsewhere.
 * **Copying to the host** goes through Falcon's put-file library under a name of
   its own (`limen-…`), is `put` into the folder, renamed to its real name, and
-  taken out of the library again. Up to 100 MB a file.
-* **A file copied into a home folder belongs to that home's user** —
-  `C:\Users\<name>\…`, `/home/<name>/…`, `/Users/<name>/…` — not to SYSTEM or
-  root, as if they had made it. On Windows the account is the one the profile
+  taken out of the library again. Up to 300 MB a file.
+* **A folder goes as one file.** It is packed on this PC as tightly as the
+  format allows — a zip for Windows, a gzipped tar elsewhere — sent like any
+  file, unpacked on the host, and the archive deleted at both ends. The 300 MB
+  is then of the archive. Links inside the folder are left out.
+* **What is copied into a home folder is that home's user's** —
+  `C:\Users\<name>\…`, `/home/<name>/…`, `/Users/<name>/…` — not SYSTEM's or
+  root's, as if they had made it: they are its owner and have full access to
+  it, and for a folder to everything in it. On Windows the account is the one the profile
   list says the folder is for (the folder's name need not be the account's); on
   Linux and macOS it is the home folder's own owner.
 * **Copying from the host** saves `<name>.7z`. Falcon hands files out only packed,
   password `infected`, so that nothing taken from a host opens by accident.
 * **Nothing is overwritten.** A file the other side already has is left as it is
   and said so; a second fetch of the same file is saved as `<name> (1).7z`.
-* **Only files are copied** for now; a marked folder is skipped and said so.
-  Delete takes folders, with everything in them. A link is removed, never
+* **From the host, only files are copied** for now; a marked folder is skipped
+  and said so. Delete takes folders, with everything in them. A link is removed, never
   followed into — on Windows the walk is done by hand, because Windows
   PowerShell's own recursive delete can follow a directory link and empty what
   it points at.
@@ -151,7 +200,7 @@ Only the Network section changes anything, and only through drafts:
   among them, the window says so plainly: if a change cuts it off, the host
   cannot be reached to undo it. Only on **Apply** is anything sent.
 
-The changes are made by `crowdstrike-network`, in one RTR session, uplink last;
+The changes are made in one RTR session, uplink last;
 the host is read again straight after, and a notice says what was applied and
 what was not. Other actions — containing a host, killing processes — are not
 here.

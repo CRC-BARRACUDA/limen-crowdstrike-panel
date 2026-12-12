@@ -1,0 +1,24 @@
+# English strings for the report's topics window.
+
+title = "Report — {host}"
+intro = "A report is made of what has been read from the host. Scan a topic to read it, tick it to put it in."
+offline = "The host is offline and cannot be scanned. What was read before can still go in."
+scan = "Scan"
+scan_all = "Scan all"
+include_all = "Include all topics"
+generate = "Generate report"
+cancel = "Cancel"
+not_yet = "The report itself is the next step. It would contain: {names}."
+
+[state]
+none = "Not scanned"
+scanned = "Scanned"
+scanning = "Scanning…"
+scanning_for = "Scanning… {s} s"
+queued = "Waiting…"
+failed = "Scan failed"
+unsupported = "Not for this kind of host"
+
+[why]
+unscanned = "Not scanned yet: {names}. Scan them, or leave them out."
+none = "Nothing is included. Tick at least one scanned topic."

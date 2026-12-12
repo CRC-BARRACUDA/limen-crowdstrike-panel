@@ -2,7 +2,7 @@
 
 from limen_sdk import Button, Label, Row, Separator, Table, Window
 from app import CAP, SECTIONS, _SOURCE, _host, _hosts, _sync_locale, m, t
-from frame import _answerable, _panel
+from frame import _WINDOWS, _answerable, _panel
 
 
 # --------------------------------------------------------------------------- #
@@ -38,6 +38,9 @@ def section(params, host):
     again rather than answer from what it read before.
     """
     key = params.get("key")
+    if key in _WINDOWS:
+        # Not a section: a window, over whichever section is open.
+        return _WINDOWS[key](params, host)
     return _panel(params.get("id"), key if key in _SOURCE else "overview", host,
                   refresh=bool(params.get("refresh")))
 
@@ -47,17 +50,16 @@ def panel(params, host):
     """What the panel knows about one host, as data, for other modules.
 
     ``{"id": "<device id>"}``. For now the inventory record and, per section,
-    where its answer would come from and whether that module is installed — the
-    same thing the screen shows, without the screen.
+    where its answer comes from and whether anything answers it yet — the same
+    thing the screen shows, without the screen.
     """
     h = _host(params.get("id"))
     if h is None:
         return {"error": "unknown host — fetch the inventory first"}
-    have = set(host.capabilities())
     return {
         "host": h,
         "sections": [
-            {"key": key, "source": src, "available": _answerable(src, have)}
+            {"key": key, "source": src, "available": _answerable(src)}
             for key, src in SECTIONS
         ],
     }

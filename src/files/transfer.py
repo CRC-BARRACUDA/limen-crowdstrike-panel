@@ -9,7 +9,7 @@ import urllib.request
 import uuid
 
 from app import m, t
-from fs import (
+from files.fs import (
     _SCRIPT_MAX,
     _chunks,
     _delete_script,
@@ -17,9 +17,11 @@ from fs import (
     _home_of,
     _human,
     _list_script,
+    _pack,
     _parse_listing,
     _place_script,
     _rjoin,
+    _unpack_script,
     _win,
 )
 from rtr import (
@@ -36,7 +38,8 @@ from rtr import (
 
 _FILES_POLL = 1.5              # seconds between asks while Falcon fetches a file
 _FILES_WAIT = 30 * 60          # how long a file may take to reach Falcon
-_PUT_MAX = 100 * 1024 * 1024   # the most Falcon's put-file library takes
+_PUT_MAX = 300 * 1024 * 1024   # the most the panel sends: it is held in memory
+_UNPACK_WAIT = 600             # seconds a folder may take to unpack on the host
 _7Z = b"7z\xbc\xaf\x27\x1c"    # how a 7z archive starts
 
 
@@ -159,10 +162,29 @@ def _drop_put_file(lib, put_id, token, base):
         return False
 
 
-def _upload(hid, h, src, dest, name, token, base):
+def _upload_folder(hid, h, src, dest, name, token, base):
+    """One folder from this PC into `dest` on the host: packed here, sent as
+    one file, unpacked there, and the archive deleted at both ends. What
+    `_upload` answers."""
+    try:
+        packed = _pack(src, name, _win(h), _PUT_MAX)
+    except ValueError as exc:
+        raise RuntimeError(t("files.too_big_packed", size=_human(exc.args[0]),
+                             max=_human(_PUT_MAX))) from None
+    try:
+        return _upload(hid, h, packed, dest, name, token, base, unpack=True)
+    finally:
+        os.remove(packed)
+
+
+def _upload(hid, h, src, dest, name, token, base, unpack=False):
     """One file from this PC into `dest` on the host, under its own name:
     {"state": "placed" | "exists", "owner", "owner_err", "left": the library
-    name when it could not be taken out of the library again}."""
+    name when it could not be taken out of the library again}.
+
+    With `unpack`, `src` is an archive holding the folder `name`: it is
+    unpacked in `dest` and deleted there, rather than renamed.
+    """
     win = _win(h)
     size = os.path.getsize(src)
     if size > _PUT_MAX:
@@ -174,6 +196,9 @@ def _upload(hid, h, src, dest, name, token, base):
     # Its own name in the library, so it cannot meet another file's there, and
     # a plain one, so `put` needs no quoting.
     lib = "limen-" + uuid.uuid4().hex[:16]
+    if unpack:
+        # What unpacks a zip on Windows goes by the name's ending.
+        lib += ".zip" if win else ".tgz"
     body, ctype = _multipart({
         "name": lib,
         "description": f"Limen: {name} for {h.get('hostname', '')}",
@@ -197,8 +222,12 @@ def _upload(hid, h, src, dest, name, token, base):
             # starts at its default folder: once more, in the new one.
         _fm_check(per)
         _console_back(hid, sid2, token, base)
-        out = _fm_script(hid, _place_script(dest, lib, name, _home_of(dest, win), win),
-                         token, base)
+        if unpack:
+            out = _fm_script(hid, _unpack_script(dest, lib, name, _home_of(dest, win), win),
+                             token, base, timeout=_UNPACK_WAIT)
+        else:
+            out = _fm_script(hid, _place_script(dest, lib, name, _home_of(dest, win), win),
+                             token, base)
     finally:
         left = "" if _drop_put_file(lib, put_id, token, base) else lib
     marks = [ln.strip() for ln in out.splitlines() if ln.strip()]

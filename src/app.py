@@ -9,14 +9,24 @@ from limen_sdk import Catalog, Module
 # The module's own strings, in `locales/` beside `src/`. `host.locale()` is asked per render rather than
 # once at start: the language is the application's setting and can change
 # while the module is running.
-CAT = Catalog.from_dir(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ("en", "uk"))
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CAT = Catalog.from_dir(_ROOT, ("en", "uk"))
 _lang = {"code": "en"}
 
 
 def t(key, **args):
     """Translate for the language the host last reported."""
     return CAT.tr(_lang["code"], key, **args)
+
+
+def strings(subdir):
+    """A `t` for the strings kept in `subdir`, in the language the host last
+    reported — for a section that brings its own catalogs."""
+    cat = Catalog.from_dir(_ROOT, ("en", "uk"), subdir=subdir)
+
+    def tr(key, **args):
+        return cat.tr(_lang["code"], key, **args)
+    return tr
 
 
 def _sync_locale():
@@ -41,49 +51,48 @@ m = Module("crowdstrike-panel", [CAP])
 # Each is answered by `source`:
 #
 #   "inventory" — the Falcon record the host list already holds. Always there.
-#   a capability — the fleet module that owns that question. Optional: when it
-#     is not installed the section says which module to add, rather than
-#     vanishing, so the panel never looks complete when it is not.
-#   None — planned, and not yet answered by anything.
+#   "host" — the host itself, asked over RTR with a script of the panel's own
+#     and read by the panel's own parser. Live, and only for an online host.
+#   "rtr" — a section that works on the host as the user drives it.
+#   "window" — not a section but a window: picking it leaves the open section
+#     where it is and raises a pop-up over it.
+#   None — planned, and not yet answered by anything. Listed rather than left
+#     out, so the panel never looks complete when it is not.
 SECTIONS = [
     ("overview", "inventory"),
-    ("system", "crowdstrike.sysinfo"),
-    ("network", "crowdstrike.network"),
-    ("apps", "crowdstrike.programs"),
-    ("startup", "crowdstrike.autoruns"),
-    ("processes", "crowdstrike.processes"),
-    ("devices", "crowdstrike.devices"),
-    ("licenses", "crowdstrike.ms-licenses"),
-    # Answered by the Falcon API directly: policies, containment, sensor version,
-    # recent detections. Nothing in the fleet modules covers it.
-    ("security", None),
-    # New RTR questions: local users and admins and their last logons; installed
-    # updates and patch level.
-    ("accounts", None),
-    ("updates", None),
+    ("system", "host"),
+    ("network", "host"),
+    ("apps", "host"),
+    ("startup", "host"),
+    ("processes", "host"),
+    ("devices", "host"),
+    # Windows hosts only, for now: any other is told so, and not asked.
+    ("licenses", "host"),
+    ("accounts", "host"),
+    # What the host says of its own protection. What Falcon says of it —
+    # policies, containment, sensor, detections — is not asked yet.
+    ("security", "host"),
     # Answered by the panel itself: commands typed in it run on the host.
     ("console", "rtr"),
     # Two panes, this PC and the host: the screen is the panel's, what each
     # pane lists and what copy and delete do are `files_op`'s.
     ("files", "rtr"),
+    # The topics of a report: what has been read, and what goes in.
+    ("report", "window"),
 ]
 _SOURCE = dict(SECTIONS)
 
-# Live sections ask the fleet module that owns them about one host, through its
-# `read_host` — which reads it on its own and is polled until done. System and
-# Network are wired (see `_LIVE` below).
+# The panel depends on one module, `crowdstrike`, for the Falcon token and the
+# host list. Everything a section shows, the panel reads itself: each live
+# section is a folder of its own beside this file — `sysinfo`, `net`,
+# `programs`, `autoruns`, `processes`, `devices`, `licenses`, `accounts`,
+# `security` — with
+# its scripts beside its reader.
 #
-# TODO(batching): once several sections are live, opening a session per
-# section is the slow part. The plan is two small capability methods on every
-# fleet module, beside their fleet screens:
-#
-#   script_for {"platform": "Windows"}  -> the RTR script it would run
-#   parse      {"stdout": "...", ...}   -> its facts, as data
-#
-# so that the panel can put every open section's script into a *single* RTR
-# session — opening one is the slow part — split the output on markers, and hand
-# each part back to the module that wrote it. Every parser still lives in exactly
-# one place.
+# TODO(batching): each live section opens an RTR session of its own, and
+# opening one is the slow part. Both sets of scripts are the panel's now, so
+# every open section's passes can go over a *single* session, the output split
+# on markers and each part handed to its parser.
 
 # --------------------------------------------------------------------------- #
 # State.

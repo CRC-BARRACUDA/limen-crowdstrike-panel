@@ -6,7 +6,7 @@ import threading
 from limen_sdk import Label
 from app import _host, m, t
 from frame import _VIEWS, _panel
-from fs import (
+from files.fs import (
     _bad_name,
     _local_delete,
     _local_list,
@@ -16,7 +16,13 @@ from fs import (
     _win,
 )
 from rtr import _auth, _console_lock, _cwd
-from transfer import _download, _remote_delete, _remote_list, _upload
+from files.transfer import (
+    _download,
+    _remote_delete,
+    _remote_list,
+    _upload,
+    _upload_folder,
+)
 
 
 # The Files section's two panes, as Midnight Commander has them. On a Limen
@@ -43,14 +49,16 @@ except ImportError:  # Limen without the commander
 #   list       a short script, one line per entry: `kind|size|modified|name`
 #   delete     one line back per name, in order: `+` gone, `!why` not
 #   to host    Falcon's put-file library → `cd` + `put` into the folder → renamed
-#              to its own name → owned by the user whose home folder it is in →
-#              out of the library again
+#              to its own name → given to the user whose home folder it is in,
+#              as its owner with full access → out of the library again.
+#              A folder is packed here first, and unpacked there in place of
+#              the rename.
 #   from host  `get` → wait until Falcon has it → saved here as `<name>.7z`.
 #              Falcon hands files out only packed that way, password `infected`.
 #
 # One copy or delete at a time per host: it runs on a thread, says how far it
-# has got under the panes, and the panel polls while it does. Only files are
-# copied; a folder is skipped and said so. Nothing is overwritten: a file the
+# has got under the panes, and the panel polls while it does. From the host
+# only files are copied; a folder is skipped and said so. Nothing is overwritten: a file the
 # other side already has by that name is left as it is, and said so.
 
 # Per host: {"left": pane, "right": pane, "job": what is being done or "",
@@ -213,15 +221,15 @@ def _to_host_work(hid, h, src_dir, dest, names, token, base):
         done, skipped, failed, extra = [], [], [], []
         for i, name in enumerate(names, 1):
             src = os.path.join(src_dir, name)
-            if os.path.isdir(src):
-                skipped.append(t("files.skip_dir", name=name))
-                continue
+            folder = os.path.isdir(src)
             if (name.lower() if win else name) in there:
                 skipped.append(t("files.skip_exists", name=name))
                 continue
-            progress(t("files.copying", i=i, n=len(names), name=name))
+            # A folder goes as one packed file, and is unpacked on the host.
+            progress(t("files.packing" if folder else "files.copying",
+                       i=i, n=len(names), name=name))
             try:
-                r = _upload(hid, h, src, dest, name, token, base)
+                r = (_upload_folder if folder else _upload)(hid, h, src, dest, name, token, base)
             except Exception as exc:  # noqa: BLE001
                 failed.append(f"{name}: {exc}")
                 continue
