@@ -46,6 +46,7 @@ security = "Security"
 accounts = "Accounts"
 console = "Console"
 files = "Files"
+report = "Report"
 
 [col]
 host = "Host"

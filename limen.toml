@@ -22,6 +22,15 @@ capabilities = ["crowdstrike.panel"]
 [dependencies]
 crowdstrike = "CRC-BARRACUDA/limen-crowdstrike"
 
+# Optional: a report is built by the report module. Without it the Report
+# entry is still listed, drawn as an offer, and picking it offers to install
+# the module below; the topics window opens once it is there.
+[optional.capabilities]
+"report.build" = ">=0.1"
+
+[optional.dependencies]
+report = "CRC-BARRACUDA/limen-report"
+
 [permissions]
 # Reaches the Falcon API directly: RTR, and what the cloud knows about a host
 # without asking it.

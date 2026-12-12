@@ -47,6 +47,7 @@ security = "Безпека"
 accounts = "Облікові записи"
 console = "Консоль"
 files = "Файли"
+report = "Звіт"
 
 [col]
 host = "Хост"

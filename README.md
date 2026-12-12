@@ -38,6 +38,17 @@ sending a screen the host cannot read.
 | Security | the host itself — **live**, over RTR (`src/security/`): protection products, firewall and its rules, disk encryption, hardening. What Falcon says of the host (policies, containment, detections) is planned |
 | Accounts | the host itself — **live**, over RTR (`src/accounts/`): who is signed in now, then every other account |
 
+**Report**, at the end of the list, is not a section but a window over the
+open one: every live section as a topic, when it was last scanned (or "Not
+scanned"), a Scan button for each and a box to put it in the report; below,
+Scan all (one topic after another), Include all topics, Generate report and
+Cancel. Generate is grey while a ticked topic has not been scanned. The window
+is all there is so far — the report itself is the next step.
+
+A report is built by the `report` module, which the panel does not require.
+Without it the Report entry is green, and picking it offers to install the
+module; the window opens once it is installed.
+
 The panel needs one other module, `crowdstrike`, for the Falcon token and the
 host list. Everything else it reads itself: no fleet module has to be
 installed.
@@ -82,6 +93,7 @@ Each section is a folder under `src/`, and what they share is beside them:
 | `src/security/` | Security: the known products, the scripts and the read |
 | `src/autoruns/` | Startup: the scripts, the read, the kinds of autostart, the signature check |
 | `src/console/` | Console |
+| `src/report/` | Report: the topics window |
 | `src/files/` | Files: the two panes, this PC's folders, the host's, the transfers |
 | `src/` | the panel frame, the host list, RTR, the script runner, the strings |
 

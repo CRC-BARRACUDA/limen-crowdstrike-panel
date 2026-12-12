@@ -27,7 +27,8 @@ Status
 The host list, the panel and the section layout work. Overview is the inventory
 record; System, Network, Apps, Startup, Processes, Devices, Licences, Accounts
 and Security are read live from the host, each by the folder of its name;
-Console and Files work on it.
+Console and Files work on it. Report is a window, not a section: the topics a
+report is made of, when each was last read, and which go in.
 
 Methods
 -------
@@ -47,6 +48,12 @@ Methods
 
   Console:
   console_run / console_clear    -> run the typed line on the host; forget the output
+
+  Report — the topics window:
+  report_scan / report_scan_all  -> read one topic, or all of them in turn
+  report_tick / report_include_all -> a box changed; tick every topic
+  report_generate / report_cancel -> make the report (not yet); close the window
+  report_poll                    -> the window asking again while a read runs
 """
 
 # Each section is a folder — `net/`, `sysinfo/`, `console/`, `files/` — and
@@ -64,6 +71,7 @@ import licenses.read  # noqa: F401
 import net.view  # noqa: F401
 import processes.read  # noqa: F401
 import programs.read  # noqa: F401
+import report.window  # noqa: F401
 import security.read  # noqa: F401
 import sysinfo.read  # noqa: F401
 from app import m

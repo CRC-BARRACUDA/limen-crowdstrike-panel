@@ -54,6 +54,8 @@ m = Module("crowdstrike-panel", [CAP])
 #   "host" — the host itself, asked over RTR with a script of the panel's own
 #     and read by the panel's own parser. Live, and only for an online host.
 #   "rtr" — a section that works on the host as the user drives it.
+#   "window" — not a section but a window: picking it leaves the open section
+#     where it is and raises a pop-up over it.
 #   None — planned, and not yet answered by anything. Listed rather than left
 #     out, so the panel never looks complete when it is not.
 SECTIONS = [
@@ -75,6 +77,8 @@ SECTIONS = [
     # Two panes, this PC and the host: the screen is the panel's, what each
     # pane lists and what copy and delete do are `files_op`'s.
     ("files", "rtr"),
+    # The topics of a report: what has been read, and what goes in.
+    ("report", "window"),
 ]
 _SOURCE = dict(SECTIONS)
 

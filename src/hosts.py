@@ -2,7 +2,7 @@
 
 from limen_sdk import Button, Label, Row, Separator, Table, Window
 from app import CAP, SECTIONS, _SOURCE, _host, _hosts, _sync_locale, m, t
-from frame import _answerable, _panel
+from frame import _WINDOWS, _answerable, _panel
 
 
 # --------------------------------------------------------------------------- #
@@ -38,6 +38,9 @@ def section(params, host):
     again rather than answer from what it read before.
     """
     key = params.get("key")
+    if key in _WINDOWS:
+        # Not a section: a window, over whichever section is open.
+        return _WINDOWS[key](params, host)
     return _panel(params.get("id"), key if key in _SOURCE else "overview", host,
                   refresh=bool(params.get("refresh")))
 

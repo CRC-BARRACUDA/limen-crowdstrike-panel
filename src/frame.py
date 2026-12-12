@@ -16,6 +16,17 @@ try:
 except ImportError:  # Limen without the sidebar
     Sidebar = None
 
+# What an entry of the section list needs that the panel does not require: an
+# optional capability, from `[optional.capabilities]` in limen.toml. Limen
+# draws such an entry as an offer while the capability is not loaded, and
+# offers its module when the entry is picked — the panel is not called until
+# the module is in.
+_NEEDS = {"report": "report.build"}
+
+# Whether this Limen knows what `needs` is. The SDK is Limen's own, so a
+# Button that takes it is the sign; an older one is given the plain entry.
+_OFFERS = "needs" in Button.__init__.__code__.co_varnames
+
 
 # --------------------------------------------------------------------------- #
 # The screens.
@@ -34,6 +45,10 @@ def _panel(hid, key, host, refresh=False, notice=None):
     # and its OS and whether it is online are the first rows of the Overview —
     # a heading saying them again only pushes every section down the screen.
     widgets = []
+    # A window is raised over a section, not opened in place of one.
+    if _SOURCE[key] == "window":
+        key = _shown.get(hid, "overview")
+    _shown[hid] = key
     shown, polling, said = _body(h, key, host, refresh)
     body = [Label(t("section." + key), style="strong")] + shown
 
@@ -44,7 +59,7 @@ def _panel(hid, key, host, refresh=False, notice=None):
         # about the panel rather than about one machine.
         widgets.append(Sidebar(
             "panel.sections",
-            [(k, t("section." + k), not _answerable(src)) for k, src in SECTIONS],
+            [_entry(k, src) for k, src in SECTIONS],
             selected=key,
             calls="section",
             args={"id": hid},
@@ -55,7 +70,8 @@ def _panel(hid, key, host, refresh=False, notice=None):
         # filled, and its content underneath.
         widgets.append(Row([
             Button(t("section." + k), calls="section", args={"id": hid, "key": k},
-                   primary=(k == key))
+                   primary=(k == key),
+                   **({"needs": _NEEDS[k]} if _OFFERS and k in _NEEDS else {}))
             for k, _ in SECTIONS
         ]))
         widgets.append(Separator())
@@ -77,6 +93,15 @@ def _panel(hid, key, host, refresh=False, notice=None):
         spec["auto"] = {"capability": CAP, "method": "section",
                         "args": {"id": hid, "key": key}, "every_ms": 700}
     return spec
+
+
+def _entry(key, src):
+    """One entry of the section list: its key, its name, whether it is quiet —
+    and what it needs, for the one that needs something."""
+    if _OFFERS and key in _NEEDS:
+        return {"key": key, "text": t("section." + key), "muted": not _answerable(src),
+                "needs": _NEEDS[key]}
+    return (key, t("section." + key), not _answerable(src))
 
 
 def _answerable(src):
@@ -243,3 +268,11 @@ _TOOLS = {}
 # The sections the panel answers itself, over RTR, and what draws each: filled
 # the same way.
 _VIEWS = {}
+
+# The entries of the section list that raise a window instead of opening a
+# section, and what answers each with it: `window(params, host)`.
+_WINDOWS = {}
+
+# The section each host's panel was last drawn with, by device id: what a
+# window is standing over, and what closing it goes back to.
+_shown = {}
