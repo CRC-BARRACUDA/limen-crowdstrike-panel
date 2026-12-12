@@ -6,8 +6,10 @@ control panel: a list of sections, one open at a time.
 The other fleet modules each ask one question of every host. This asks every
 question of one host.
 
-> **Status:** Overview, **System**, **Network**, **Console** and **Files** are real. The other live sections say which
-> module answers them and whether it is installed, but are not wired to it yet.
+> **Status:** every section in the list works. The scripts for Linux hosts
+> have been run on a real machine; those for Windows and macOS hosts in
+> Processes, Devices, Licences, Accounts and Security have not yet been tried
+> on one. Report is a window of topics so far — the report itself is next.
 
 ## Layout
 
@@ -16,8 +18,9 @@ section changes only the right-hand side; the chevron at the top of the list
 folds it away to give the section the whole width, and it stays folded while
 you move between sections and hosts.
 
-A section with nothing to show yet — its module not installed, or not built —
-is still listed, only quieter, so the list never looks more complete than it is.
+An entry that needs a module the panel does not require — Report needs
+`report` — is listed all the same, in green: picking it offers to install that
+module, and opens once it is in.
 
 The list is Limen's `sidebar` widget. On a Limen too old to have it, the panel
 falls back to the same sections as a row of buttons across the top, rather than
@@ -34,9 +37,11 @@ sending a screen the host cannot read.
 | Startup | the host itself — **live**, over RTR (`src/autoruns/`) |
 | Processes | the host itself — **live**, over RTR (`src/processes/`) |
 | Devices | the host itself — **live**, over RTR (`src/devices/`) |
-| Licences | the host itself — **live**, over RTR (`src/licenses/`); Windows hosts only for now |
-| Security | the host itself — **live**, over RTR (`src/security/`): protection products, firewall and its rules, disk encryption, hardening. What Falcon says of the host (policies, containment, detections) is planned |
-| Accounts | the host itself — **live**, over RTR (`src/accounts/`): who is signed in now, then every other account |
+| Licences | the host itself — **live**, over RTR (`src/licenses/`): Windows and Office activation, the kind of licence, the last five characters of the key. Windows hosts only for now; any other is told so and not asked |
+| Accounts | the host itself — **live**, over RTR (`src/accounts/`): who is signed in now, then every other account, then the service accounts |
+| Security | the host itself — **live**, over RTR (`src/security/`): protection products, firewall and its rules, disk encryption, hardening — a table each. What Falcon says of the host (policies, containment, detections) is planned |
+| Console | the panel itself: what is typed runs on the host, over RTR — see [Console](#console) |
+| Files | the panel itself: this PC beside the host — see [Files](#files) |
 
 **Report**, at the end of the list, is not a section but a window over the
 open one: every live section as a topic, when it was last scanned (or "Not
@@ -55,13 +60,20 @@ installed.
 
 ## How a live section is read
 
-System, Network, Apps, Startup, Processes and Devices each have a reader of
-their own. Opening a
-section reads nothing: it shows **Scan**, or what was read before. Pressing
-**Scan** starts an RTR read on a thread and answers at once; the panel asks again every 0.7 s until
-the read is done, and stops asking the moment it is. A finished read is kept and
-shown with when it was taken — **Refresh** reads the host again. An offline host
-cannot be asked, but a read taken while it was online is still shown.
+Every live section — System to Security in the table above — has a reader of
+its own. Opening a section reads nothing: it shows **Scan**, or what was read
+before. Pressing **Scan** starts an RTR read on a thread and answers at once;
+the panel asks again every 0.7 s until the read is done, and stops asking the
+moment it is. A finished read is kept and shown with when it was taken —
+**Refresh** reads the host again. An offline host cannot be asked, but a read
+taken while it was online is still shown.
+
+A read runs a script on the host and is written to Falcon's audit log, which is
+why it happens when asked for and at no other time. Reads are kept in memory:
+restarting the module forgets them.
+
+Rows a reader marks are coloured — red for what is wrong, yellow for what
+could not be told — in Startup, Licences and Security.
 
 ## Startup
 
@@ -97,17 +109,16 @@ Each section is a folder under `src/`, and what they share is beside them:
 | `src/files/` | Files: the two panes, this PC's folders, the host's, the transfers |
 | `src/` | the panel frame, the host list, RTR, the script runner, the strings |
 
-The scripts and parsers of the live sections began as those of the fleet
+The scripts and parsers of most live sections began as those of the fleet
 modules — `crowdstrike-sysinfo`, `-network`, `-programs`, `-autoruns`,
 `-processes`, `-devices`, `-ms-licenses` — and are the panel's own copies
-now: a fix made in one is not made in the other until it is carried over. Their
-strings are in a folder of the same name under `locales/`.
+now: a fix made in one is not made in the other until it is carried over.
+Accounts and Security were written for the panel. Each section's strings are in
+a folder of the same name under `locales/`.
 
-The plan for the live sections is two small capability methods on each fleet
-module — `script_for` (the RTR script it would run) and `parse` (its facts, as
-data) — so the panel can put every open section's script into **one** RTR
-session, split the output, and hand each part back to the module that wrote it.
-Opening a session is the slow part; one is better than seven.
+Each live section opens an RTR session of its own, and opening one is the slow
+part. Every script is the panel's now, so the plan is to send all of them over
+**one** session, split the output on markers, and hand each part to its parser.
 
 ## Console
 
@@ -186,7 +197,10 @@ notice when it is done.
 
 ## Changing a host
 
-Only the Network section changes anything, and only through drafts:
+Of the sections that read a host, only Network changes anything, and only
+through drafts. (Console and Files do what you tell them to: a command typed, a
+file copied or deleted — each after its own confirmation where it takes
+something away.)
 
 * Right-click an interface — **Edit…**, **Disconnect** / **Connect**, **Delete**
   (virtual interfaces only) — or double-click it to edit; **Add interface…**
@@ -208,8 +222,10 @@ here.
 ## Permissions
 
 * `network` — the Falcon API.
-* `run_hosts` — the Console runs what is typed in it on the host, and Files
-  lists, deletes and copies on it, over RTR with the admin tier.
+* `run_hosts` — the live sections read the host with the panel's own scripts,
+  Network applies the changes you accepted, the Console runs what is typed in
+  it, and Files lists, deletes and copies on the host — all over RTR, with the
+  admin tier.
 * `filesystem` — Files' left pane is this PC: it lists the folders you go to,
   deletes what you delete there, reads what you copy to a host and writes what
   you copy from one.
@@ -219,7 +235,15 @@ Nothing runs elevated on your own machine.
 ## Requires
 
 * The [`crowdstrike`](https://github.com/CRC-BARRACUDA/limen-crowdstrike) module,
-  configured. It owns the credentials; this module owns none.
+  configured. It owns the credentials; this module owns none. Installing the
+  panel installs it.
+* Limen 0.36.0 or later for the Report entry: its window, and the offer to
+  install what it needs. On an older Limen the rest of the panel works.
+
+Optional:
+
+* The [`report`](https://github.com/CRC-BARRACUDA/limen-report) module, for
+  Report. Not installed with the panel; offered when Report is picked.
 
 ## Capability
 
@@ -227,7 +251,7 @@ Provides `crowdstrike.panel`.
 
 ```
 panel {"id": "<device id>"} -> the host's record, and per section where its
-                               answer comes from and whether that is installed
+                               answer comes from and whether anything answers it
 ```
 
 ## Licence
